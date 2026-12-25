@@ -6,6 +6,7 @@
     "overview": "Cross-user watch status and full-series completion breakdown with More (\u22ee) context menu shortcut.",
     "owner": "M3L0N-Null",
     "category": "Administration",
+    "imageUrl": "https://raw.githubusercontent.com/M3L0N-Null/jellyfin-plugin-watch-breakdown/main/images/logo.png",
     "versions": [
       {
         "version": "1.0.0.0",
