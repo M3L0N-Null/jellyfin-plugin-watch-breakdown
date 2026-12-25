@@ -151,6 +151,7 @@ jobs:
           data = json.loads(manifest_path.read_text(encoding="utf-8"))
           plugin = data[0]
           plugin["owner"] = os.environ["OWNER"]
+          plugin["imageUrl"] = f"https://raw.githubusercontent.com/{os.environ['REPO']}/{os.environ['DEFAULT_BRANCH']}/images/logo.png"
 
           new_entry = {
               "version": os.environ["VERSION"],
