@@ -1,0 +1,20 @@
+[
+  {
+    "guid": "e7b49b5a-3c14-4d8e-9a21-6f8c04d2b910",
+    "name": "Watch Breakdown",
+    "description": "Admin dashboard and More (⋮) context menu shortcut showing who has watched each movie and TV show, including per-season and per-episode completion.",
+    "overview": "Cross-user watch status and full-series completion breakdown with More (⋮) context menu shortcut.",
+    "owner": "M3L0N-Null",
+    "category": "Administration",
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "changelog": "Initial release for Jellyfin 10.11.x (.NET 9).",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/M3L0N-Null/jellyfin-plugin-watch-breakdown/releases/download/v1.0.0.0/Jellyfin.Plugin.WatchBreakdown_1.0.0.0.zip",
+        "checksum": "f61d55e65781d7158a5b0868ea0e8618",
+        "timestamp": "2026-12-25T21:55:00Z"
+      }
+    ]
+  }
+]

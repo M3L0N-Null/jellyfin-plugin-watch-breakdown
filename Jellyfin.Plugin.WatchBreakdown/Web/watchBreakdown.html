@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Watch Breakdown</title>
+</head>
+<body>
+<div id="WatchBreakdownPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <style>
+        #WatchBreakdownPage .wb-wrap {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 0.5rem 3rem;
+            color: #e6e8ec;
+            font-family: inherit;
+        }
+        #WatchBreakdownPage .wb-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        #WatchBreakdownPage .wb-title-group h2 {
+            margin: 0 0 0.25rem;
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+        #WatchBreakdownPage .wb-subtitle {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.62);
+            font-size: 0.92rem;
+        }
+        #WatchBreakdownPage .wb-nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        #WatchBreakdownPage .wb-tab,
+        #WatchBreakdownPage .wb-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.55rem 0.95rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e6e8ec;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+            text-decoration: none;
+        }
+        #WatchBreakdownPage .wb-tab:hover,
+        #WatchBreakdownPage .wb-btn:hover {
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        #WatchBreakdownPage .wb-tab.active,
+        #WatchBreakdownPage .wb-btn-primary {
+            background: #00a4dc;
+            border-color: #00a4dc;
+            color: #fff;
+        }
+        #WatchBreakdownPage .wb-btn-primary:hover {
+            background: #0092c4;
+            border-color: #0092c4;
+        }
+        #WatchBreakdownPage .wb-card {
+            background: rgba(28, 30, 36, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 12px;
+            padding: 1.15rem 1.25rem;
+            margin-bottom: 1.1rem;
+        }
+        #WatchBreakdownPage .wb-toolbar {
+            display: grid;
+            grid-template-columns: minmax(200px, 2fr) repeat(4, minmax(140px, 1fr));
+            gap: 0.75rem;
+            align-items: end;
+            margin-bottom: 0.85rem;
+        }
+        @media (max-width: 980px) {
+            #WatchBreakdownPage .wb-toolbar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 600px) {
+            #WatchBreakdownPage .wb-toolbar {
+                grid-template-columns: 1fr;
+            }
+        }
+        #WatchBreakdownPage .wb-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        #WatchBreakdownPage .wb-field label {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: rgba(255, 255, 255, 0.58);
+        }
+        #WatchBreakdownPage .wb-input,
+        #WatchBreakdownPage .wb-select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.55rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #14161b;
+            color: #f0f2f5;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        #WatchBreakdownPage .wb-input:focus,
+        #WatchBreakdownPage .wb-select:focus {
+            border-color: #00a4dc;
+        }
+        #WatchBreakdownPage .wb-toolbar-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 0.86rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        #WatchBreakdownPage .wb-toggles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+        #WatchBreakdownPage .wb-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.86rem;
+            color: rgba(255, 255, 255, 0.84);
+        }
+        #WatchBreakdownPage .wb-toggle input {
+            accent-color: #00a4dc;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+        #WatchBreakdownPage .wb-media-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+        #WatchBreakdownPage .wb-media-row {
+            display: grid;
+            grid-template-columns: 54px minmax(200px, 1.4fr) minmax(190px, 1fr) minmax(240px, 1.5fr);
+            gap: 1rem;
+            align-items: center;
+            background: rgba(28, 30, 36, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        #WatchBreakdownPage .wb-media-row:hover {
+            border-color: rgba(0, 164, 220, 0.65);
+            background: rgba(34, 38, 48, 0.98);
+        }
+        @media (max-width: 920px) {
+            #WatchBreakdownPage .wb-media-row {
+                grid-template-columns: 50px 1fr;
+            }
+        }
+        #WatchBreakdownPage .wb-poster {
+            width: 54px;
+            height: 80px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: #232732;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 0.75rem;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        #WatchBreakdownPage .wb-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        #WatchBreakdownPage .wb-item-title {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #fff;
+            margin-bottom: 0.25rem;
+        }
+        #WatchBreakdownPage .wb-item-meta {
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.6);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            align-items: center;
+        }
+        #WatchBreakdownPage .wb-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+        }
+        #WatchBreakdownPage .wb-badge-type {
+            background: rgba(255, 255, 255, 0.09);
+            color: rgba(255, 255, 255, 0.82);
+        }
+        #WatchBreakdownPage .wb-badge-green {
+            background: rgba(34, 197, 94, 0.18);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.35);
+        }
+        #WatchBreakdownPage .wb-badge-blue {
+            background: rgba(0, 164, 220, 0.18);
+            color: #38bdf8;
+            border: 1px solid rgba(0, 164, 220, 0.38);
+        }
+        #WatchBreakdownPage .wb-badge-muted {
+            background: rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.56);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        #WatchBreakdownPage .wb-badge-warn {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+        #WatchBreakdownPage .wb-stack-bar {
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.09);
+            overflow: hidden;
+            display: flex;
+            margin-bottom: 0.35rem;
+        }
+        #WatchBreakdownPage .wb-stack-green { background: #22c55e; height: 100%; }
+        #WatchBreakdownPage .wb-stack-blue { background: #00a4dc; height: 100%; }
+        #WatchBreakdownPage .wb-bar {
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.09);
+            overflow: hidden;
+            width: 100%;
+        }
+        #WatchBreakdownPage .wb-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+        #WatchBreakdownPage .wb-bar-fill.completed { background: #22c55e; }
+        #WatchBreakdownPage .wb-bar-fill.in_progress { background: #00a4dc; }
+        #WatchBreakdownPage .wb-bar-fill.unwatched { background: rgba(255, 255, 255, 0.18); }
+        #WatchBreakdownPage .wb-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+        #WatchBreakdownPage .wb-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.22rem 0.55rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+        #WatchBreakdownPage .wb-chip.completed {
+            background: rgba(34, 197, 94, 0.16);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        #WatchBreakdownPage .wb-chip.in_progress {
+            background: rgba(0, 164, 220, 0.17);
+            color: #7dd3fc;
+            border: 1px solid rgba(0, 164, 220, 0.32);
+        }
+        #WatchBreakdownPage .wb-chip.unwatched {
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        #WatchBreakdownPage .wb-detail-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        #WatchBreakdownPage .wb-hero {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 1.25rem;
+            align-items: start;
+        }
+        @media (max-width: 640px) {
+            #WatchBreakdownPage .wb-hero {
+                grid-template-columns: 1fr;
+            }
+        }
+        #WatchBreakdownPage .wb-hero-poster {
+            width: 120px;
+            height: 178px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #232732;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.35);
+        }
+        #WatchBreakdownPage .wb-hero-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        #WatchBreakdownPage .wb-hero-title {
+            margin: 0 0 0.4rem;
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        #WatchBreakdownPage .wb-hero-overview {
+            margin: 0.6rem 0 0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 78ch;
+        }
+        #WatchBreakdownPage .wb-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(130px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.15rem;
+        }
+        @media (max-width: 720px) {
+            #WatchBreakdownPage .wb-kpis {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        #WatchBreakdownPage .wb-kpi {
+            background: rgba(28, 30, 36, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 0.9rem 1rem;
+        }
+        #WatchBreakdownPage .wb-kpi-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        #WatchBreakdownPage .wb-kpi-value.green { color: #4ade80; }
+        #WatchBreakdownPage .wb-kpi-value.blue { color: #38bdf8; }
+        #WatchBreakdownPage .wb-kpi-value.muted { color: rgba(255, 255, 255, 0.6); }
+        #WatchBreakdownPage .wb-kpi-label {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.56);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: 0.2rem;
+        }
+        #WatchBreakdownPage .wb-user-card {
+            background: rgba(28, 30, 36, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 11px;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+        }
+        #WatchBreakdownPage .wb-user-card.no-access {
+            opacity: 0.6;
+        }
+        #WatchBreakdownPage .wb-user-head {
+            display: grid;
+            grid-template-columns: 44px minmax(150px, 1.1fr) minmax(170px, 1.3fr) minmax(170px, 1.1fr) auto;
+            gap: 1rem;
+            align-items: center;
+            padding: 0.9rem 1.1rem;
+        }
+        #WatchBreakdownPage .wb-user-head.expandable {
+            cursor: pointer;
+        }
+        #WatchBreakdownPage .wb-user-head.expandable:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        @media (max-width: 860px) {
+            #WatchBreakdownPage .wb-user-head {
+                grid-template-columns: 44px 1fr auto;
+            }
+        }
+        #WatchBreakdownPage .wb-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00a4dc, #005b8f);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        #WatchBreakdownPage .wb-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        #WatchBreakdownPage .wb-seasons-panel {
+            padding: 0 1.1rem 1.05rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            background: rgba(16, 18, 22, 0.55);
+        }
+        #WatchBreakdownPage .wb-season-block {
+            padding-top: 0.85rem;
+        }
+        #WatchBreakdownPage .wb-season-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            margin-bottom: 0.45rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        #WatchBreakdownPage .wb-ep-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+        #WatchBreakdownPage .wb-ep-pill {
+            position: relative;
+            min-width: 44px;
+            padding: 0.32rem 0.48rem;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-align: center;
+            border: 1px solid transparent;
+            overflow: hidden;
+            cursor: default;
+        }
+        #WatchBreakdownPage .wb-ep-pill.played {
+            background: rgba(34, 197, 94, 0.22);
+            color: #86efac;
+            border-color: rgba(34, 197, 94, 0.4);
+        }
+        #WatchBreakdownPage .wb-ep-pill.in_progress {
+            background: rgba(0, 164, 220, 0.22);
+            color: #7dd3fc;
+            border-color: rgba(0, 164, 220, 0.5);
+        }
+        #WatchBreakdownPage .wb-ep-pill.unwatched {
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.45);
+            border-color: rgba(255, 255, 255, 0.09);
+        }
+        #WatchBreakdownPage .wb-ep-pill.focused {
+            box-shadow: 0 0 0 2px #fbbf24;
+        }
+        #WatchBreakdownPage .wb-ep-mini-bar {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 3px;
+            background: #38bdf8;
+        }
+        #WatchBreakdownPage .wb-matrix-wrap {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            background: rgba(22, 24, 30, 0.95);
+        }
+        #WatchBreakdownPage .wb-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        #WatchBreakdownPage .wb-matrix th,
+        #WatchBreakdownPage .wb-matrix td {
+            padding: 0.55rem 0.7rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            text-align: center;
+            white-space: nowrap;
+        }
+        #WatchBreakdownPage .wb-matrix th:first-child,
+        #WatchBreakdownPage .wb-matrix td:first-child {
+            text-align: left;
+            position: sticky;
+            left: 0;
+            background: #171920;
+            z-index: 1;
+            max-width: 320px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #WatchBreakdownPage .wb-matrix tr.wb-matrix-season td {
+            background: rgba(0, 164, 220, 0.12);
+            color: #7dd3fc;
+            font-weight: 700;
+            text-align: left;
+        }
+        #WatchBreakdownPage .wb-matrix tr.wb-matrix-focused td {
+            background: rgba(251, 191, 36, 0.12);
+        }
+        #WatchBreakdownPage .wb-cell-ok { color: #4ade80; font-weight: 700; }
+        #WatchBreakdownPage .wb-cell-prog { color: #38bdf8; font-weight: 600; }
+        #WatchBreakdownPage .wb-cell-none { color: rgba(255, 255, 255, 0.22); }
+        #WatchBreakdownPage .wb-user-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.2rem;
+        }
+        #WatchBreakdownPage .wb-user-tile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            background: rgba(28, 30, 36, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        #WatchBreakdownPage .wb-user-tile:hover {
+            border-color: rgba(0, 164, 220, 0.6);
+        }
+        #WatchBreakdownPage .wb-user-tile.active {
+            border-color: #00a4dc;
+            background: rgba(0, 164, 220, 0.14);
+        }
+        #WatchBreakdownPage .wb-section-title {
+            margin: 1.25rem 0 0.65rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        #WatchBreakdownPage .wb-empty {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 0.95rem;
+        }
+        #WatchBreakdownPage .wb-alert {
+            padding: 0.9rem 1.1rem;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+            margin-bottom: 1rem;
+        }
+        #WatchBreakdownPage .wb-success {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+            color: #86efac;
+            margin-top: 0.85rem;
+        }
+        #WatchBreakdownPage .wb-muted {
+            color: rgba(255, 255, 255, 0.56);
+            font-size: 0.83rem;
+        }
+        #WatchBreakdownPage .wb-settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 640px;
+        }
+        #WatchBreakdownPage .wb-setting-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+    </style>
+
+    <div data-role="content">
+        <div class="content-primary">
+            <div class="wb-wrap">
+                <div class="wb-topbar">
+                    <div class="wb-title-group">
+                        <h2>Watch Breakdown</h2>
+                        <p class="wb-subtitle">See who has watched each movie and TV show, and whether they finished the whole series.</p>
+                    </div>
+                    <div class="wb-nav">
+                        <button type="button" class="wb-tab active" data-wb-tab="overview">All Media</button>
+                        <button type="button" class="wb-tab" data-wb-tab="users">By User</button>
+                        <button type="button" class="wb-tab" data-wb-tab="settings">Settings</button>
+                        <button type="button" class="wb-btn" id="wbRefreshBtn" title="Refresh data">Refresh</button>
+                    </div>
+                </div>
+
+                <div id="wbErrorBanner" class="wb-alert" style="display:none;"></div>
+                <div id="wbMainContent">
+                    <div class="wb-empty">Loading Watch Breakdown...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            'use strict';
+
+            var STORAGE_KEY = 'jfWatchBreakdown_pendingItemId';
+            var pageEl = document.querySelector('#WatchBreakdownPage');
+            if (!pageEl || pageEl.__wbBound) {
+                return;
+            }
+            pageEl.__wbBound = true;
+
+            var state = {
+                mode: 'overview', // 'overview' | 'detail' | 'users' | 'settings'
+                itemId: null,
+                selectedUserId: null,
+                overview: null,
+                itemDetail: null,
+                userDetail: null,
+                settings: null,
+                detailViewMode: 'users', // 'users' | 'matrix'
+                matrixSeasonFilter: 'all',
+                expandedUsers: {},
+                filters: {
+                    search: '',
+                    mediaType: 'all',
+                    libraryId: '',
+                    userId: '',
+                    status: 'all',
+                    sort: 'recent',
+                    includeSpecials: null,
+                    onlyUsersWithAccess: null
+                }
+            };
+
+            var mainEl = pageEl.querySelector('#wbMainContent');
+            var errEl = pageEl.querySelector('#wbErrorBanner');
+            var refreshBtn = pageEl.querySelector('#wbRefreshBtn');
+
+            function escapeHtml(str) {
+                if (str === null || str === undefined) {
+                    return '';
+                }
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function apiGet(path, params) {
+                var query = {};
+                if (params) {
+                    Object.keys(params).forEach(function (k) {
+                        if (params[k] !== null && params[k] !== undefined && params[k] !== '') {
+                            query[k] = params[k];
+                        }
+                    });
+                }
+                var url = window.ApiClient.getUrl(path, query);
+                return window.ApiClient.getJSON(url);
+            }
+
+            function apiPost(path, body) {
+                var url = window.ApiClient.getUrl(path);
+                return window.ApiClient.ajax({
+                    type: 'POST',
+                    url: url,
+                    data: JSON.stringify(body),
+                    contentType: 'application/json',
+                    dataType: 'json'
+                });
+            }
+
+            function showError(msg) {
+                if (!msg) {
+                    errEl.style.display = 'none';
+                    errEl.textContent = '';
+                    return;
+                }
+                errEl.textContent = msg;
+                errEl.style.display = 'block';
+            }
+
+            function extractErrorMessage(err, fallback) {
+                if (!err) {
+                    return fallback;
+                }
+                if (typeof err === 'string') {
+                    return err;
+                }
+                if (err.responseJSON && err.responseJSON.message) {
+                    return err.responseJSON.message;
+                }
+                if (err.status === 403) {
+                    return 'Administrator permissions are required to view Watch Breakdown.';
+                }
+                if (err.status === 404) {
+                    return 'The selected media item could not be found.';
+                }
+                return fallback;
+            }
+
+            function formatRelativeDate(iso) {
+                if (!iso) {
+                    return 'Never';
+                }
+                var date = new Date(iso);
+                if (isNaN(date.getTime())) {
+                    return 'Unknown';
+                }
+                var diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
+                if (diffSec < 60) {
+                    return 'Just now';
+                }
+                if (diffSec < 3600) {
+                    return Math.floor(diffSec / 60) + 'm ago';
+                }
+                if (diffSec < 86400) {
+                    return Math.floor(diffSec / 3600) + 'h ago';
+                }
+                var days = Math.floor(diffSec / 86400);
+                if (days < 30) {
+                    return days + (days === 1 ? ' day ago' : ' days ago');
+                }
+                return date.toLocaleDateString();
+            }
+
+            function formatExactDate(iso) {
+                if (!iso) {
+                    return '';
+                }
+                var date = new Date(iso);
+                return isNaN(date.getTime()) ? '' : date.toLocaleString();
+            }
+
+            function formatDuration(ticks) {
+                if (!ticks || ticks <= 0) {
+                    return '';
+                }
+                var totalMinutes = Math.round(ticks / 600000000);
+                var hours = Math.floor(totalMinutes / 60);
+                var mins = totalMinutes % 60;
+                if (hours > 0) {
+                    return hours + 'h ' + mins + 'm';
+                }
+                return mins + 'm';
+            }
+
+            function initials(name) {
+                var clean = (name || '?').trim();
+                if (!clean) {
+                    return '?';
+                }
+                var parts = clean.split(/\s+/);
+                if (parts.length >= 2) {
+                    return (parts[0][0] + parts[1][0]).toUpperCase();
+                }
+                return clean.slice(0, 2).toUpperCase();
+            }
+
+            function itemPosterUrl(id, maxHeight) {
+                return window.ApiClient.getUrl('Items/' + id + '/Images/Primary', {
+                    maxHeight: maxHeight || 240,
+                    quality: 88
+                });
+            }
+
+            function userAvatarUrl(userId) {
+                return window.ApiClient.getUrl('Users/' + userId + '/Images/Primary', {
+                    maxHeight: 96,
+                    quality: 88
+                });
+            }
+
+            function renderAvatarHtml(userId, userName, hasImage) {
+                var fallback = escapeHtml(initials(userName));
+                if (hasImage) {
+                    return '<div class="wb-avatar"><img src="' + escapeHtml(userAvatarUrl(userId)) +
+                        '" alt="' + escapeHtml(userName) +
+                        '" onerror="this.parentNode.textContent=\'' + fallback + '\'"></div>';
+                }
+                return '<div class="wb-avatar">' + fallback + '</div>';
+            }
+
+            function setActiveTab(tabName) {
+                var tabs = pageEl.querySelectorAll('.wb-tab');
+                for (var i = 0; i < tabs.length; i++) {
+                    var active = tabs[i].getAttribute('data-wb-tab') === tabName;
+                    tabs[i].classList.toggle('active', active);
+                }
+            }
+
+            function readRequestedItemId() {
+                var combined = (window.location.hash || '') + '&' + (window.location.search || '');
+                var match = combined.match(/[?&#]itemId=([0-9a-fA-F-]{32,36})/i);
+                if (match) {
+                    try { window.sessionStorage.removeItem(STORAGE_KEY); } catch (_e) {}
+                    return match[1];
+                }
+                try {
+                    var pending = window.sessionStorage.getItem(STORAGE_KEY);
+                    if (pending) {
+                        window.sessionStorage.removeItem(STORAGE_KEY);
+                        return pending;
+                    }
+                } catch (_e2) {}
+                return null;
+            }
+
+            function updateHashItemId(itemId) {
+                try {
+                    var base = '#/configurationpage?name=WatchBreakdown';
+                    var desired = itemId ? (base + '&itemId=' + encodeURIComponent(itemId)) : base;
+                    if (window.location.hash !== desired) {
+                        window.history.replaceState(null, '', desired);
+                    }
+                } catch (_err) {
+                    // Safe to ignore in restricted history contexts.
+                }
+            }
+
+            // -------------------- DATA LOADERS --------------------
+
+            function loadOverview() {
+                showError(null);
+                setActiveTab('overview');
+                state.mode = 'overview';
+                state.itemId = null;
+                mainEl.innerHTML = '<div class="wb-empty">Loading library watch breakdown...</div>';
+
+                var params = {};
+                if (state.filters.includeSpecials !== null) {
+                    params.includeSpecials = state.filters.includeSpecials;
+                }
+                if (state.filters.onlyUsersWithAccess !== null) {
+                    params.onlyUsersWithAccess = state.filters.onlyUsersWithAccess;
+                }
+
+                apiGet('WatchBreakdown/api/overview', params)
+                    .then(function (data) {
+                        state.overview = data;
+                        if (state.filters.includeSpecials === null) {
+                            state.filters.includeSpecials = !!data.includeSpecials;
+                        }
+                        if (state.filters.onlyUsersWithAccess === null) {
+                            state.filters.onlyUsersWithAccess = !!data.onlyUsersWithLibraryAccess;
+                        }
+                        renderOverview();
+                    })
+                    .catch(function (err) {
+                        showError(extractErrorMessage(err, 'Failed to load Watch Breakdown overview.'));
+                        mainEl.innerHTML = '';
+                    });
+            }
+
+            function loadItemDetail(itemId) {
+                showError(null);
+                setActiveTab('overview');
+                state.mode = 'detail';
+                state.itemId = itemId;
+                state.matrixSeasonFilter = 'all';
+                state.expandedUsers = {};
+                updateHashItemId(itemId);
+                mainEl.innerHTML = '<div class="wb-empty">Loading item breakdown...</div>';
+
+                var params = {};
+                if (state.filters.includeSpecials !== null) {
+                    params.includeSpecials = state.filters.includeSpecials;
+                }
+                if (state.filters.onlyUsersWithAccess !== null) {
+                    params.onlyUsersWithAccess = state.filters.onlyUsersWithAccess;
+                }
+
+                apiGet('WatchBreakdown/api/item/' + encodeURIComponent(itemId), params)
+                    .then(function (data) {
+                        state.itemDetail = data;
+                        state.filters.includeSpecials = !!data.includeSpecials;
+                        state.filters.onlyUsersWithAccess = !!data.onlyUsersWithLibraryAccess;
+                        // Auto-expand users who are in progress (or all active watchers if opened from an episode/season).
+                        if (data.type === 'Series' && data.users) {
+                            data.users.forEach(function (u) {
+                                if (u.status === 'in_progress' || (data.focusedSeasonNumber !== null && u.status !== 'unwatched')) {
+                                    state.expandedUsers[u.userId] = true;
+                                }
+                            });
+                        }
+                        renderItemDetail();
+                    })
+                    .catch(function (err) {
+                        showError(extractErrorMessage(err, 'Could not load watch breakdown for this item.'));
+                        mainEl.innerHTML = '<div class="wb-card"><button type="button" class="wb-btn wb-btn-primary" id="wbFallbackOverview">Back to All Media</button></div>';
+                        var fb = mainEl.querySelector('#wbFallbackOverview');
+                        if (fb) {
+                            fb.addEventListener('click', function () {
+                                updateHashItemId(null);
+                                loadOverview();
+                            });
+                        }
+                    });
+            }
+
+            function loadUsersView(userId) {
+                showError(null);
+                setActiveTab('users');
+                state.mode = 'users';
+                state.itemId = null;
+                updateHashItemId(null);
+
+                var ensureOverview = state.overview
+                    ? Promise.resolve(state.overview)
+                    : apiGet('WatchBreakdown/api/overview', {});
+
+                mainEl.innerHTML = '<div class="wb-empty">Loading user watch summaries...</div>';
+
+                ensureOverview
+                    .then(function (overview) {
+                        state.overview = overview;
+                        var users = overview.users || [];
+                        if (users.length === 0) {
+                            mainEl.innerHTML = '<div class="wb-empty">No Jellyfin users found.</div>';
+                            return;
+                        }
+                        var targetUserId = userId || state.selectedUserId || users[0].id;
+                        state.selectedUserId = targetUserId;
+
+                        var params = {};
+                        if (state.filters.includeSpecials !== null) {
+                            params.includeSpecials = state.filters.includeSpecials;
+                        }
+                        if (state.filters.onlyUsersWithAccess !== null) {
+                            params.onlyUsersWithAccess = state.filters.onlyUsersWithAccess;
+                        }
+                        return apiGet('WatchBreakdown/api/user/' + encodeURIComponent(targetUserId), params)
+                            .then(function (detail) {
+                                state.userDetail = detail;
+                                renderUsersView();
+                            });
+                    })
+                    .catch(function (err) {
+                        showError(extractErrorMessage(err, 'Failed to load user details.'));
+                        mainEl.innerHTML = '';
+                    });
+            }
+
+            function loadSettingsView() {
+                showError(null);
+                setActiveTab('settings');
+                state.mode = 'settings';
+                state.itemId = null;
+                updateHashItemId(null);
+                mainEl.innerHTML = '<div class="wb-empty">Loading settings...</div>';
+
+                apiGet('WatchBreakdown/api/config')
+                    .then(function (cfg) {
+                        state.settings = cfg;
+                        renderSettingsView(false);
+                    })
+                    .catch(function (err) {
+                        showError(extractErrorMessage(err, 'Failed to load plugin settings.'));
+                        mainEl.innerHTML = '';
+                    });
+            }
+
+            // -------------------- RENDERERS --------------------
+
+            function filterAndSortOverviewItems(items) {
+                var f = state.filters;
+                var q = (f.search || '').trim().toLowerCase();
+
+                var filtered = items.filter(function (item) {
+                    if (f.mediaType !== 'all' && item.type.toLowerCase() !== f.mediaType) {
+                        return false;
+                    }
+                    if (f.libraryId && item.libraryId !== f.libraryId) {
+                        return false;
+                    }
+                    if (q && item.name.toLowerCase().indexOf(q) === -1) {
+                        return false;
+                    }
+
+                    if (f.userId) {
+                        var chip = null;
+                        for (var i = 0; i < item.userStatuses.length; i++) {
+                            if (item.userStatuses[i].userId === f.userId) {
+                                chip = item.userStatuses[i];
+                                break;
+                            }
+                        }
+                        if (!chip) {
+                            return false;
+                        }
+                        if (f.onlyUsersWithAccess && !chip.hasLibraryAccess) {
+                            return false;
+                        }
+                        if (f.status === 'everyone_finished' && chip.status !== 'completed') {
+                            return false;
+                        }
+                        if (f.status === 'in_progress' && chip.status !== 'in_progress') {
+                            return false;
+                        }
+                        if (f.status === 'watched_any' && chip.status === 'unwatched') {
+                            return false;
+                        }
+                        if (f.status === 'unwatched_all' && chip.status !== 'unwatched') {
+                            return false;
+                        }
+                        return true;
+                    }
+
+                    if (f.status === 'everyone_finished') {
+                        return item.everyoneFinished;
+                    }
+                    if (f.status === 'in_progress') {
+                        return item.inProgressUserCount > 0;
+                    }
+                    if (f.status === 'watched_any') {
+                        return item.completedUserCount > 0 || item.inProgressUserCount > 0;
+                    }
+                    if (f.status === 'unwatched_all') {
+                        return item.completedUserCount === 0 && item.inProgressUserCount === 0;
+                    }
+                    return true;
+                });
+
+                filtered.sort(function (a, b) {
+                    if (f.sort === 'title') {
+                        return a.name.localeCompare(b.name);
+                    }
+                    if (f.sort === 'completion_desc') {
+                        var ra = a.eligibleUserCount > 0 ? a.completedUserCount / a.eligibleUserCount : 0;
+                        var rb = b.eligibleUserCount > 0 ? b.completedUserCount / b.eligibleUserCount : 0;
+                        return (rb - ra) || a.name.localeCompare(b.name);
+                    }
+                    if (f.sort === 'completion_asc') {
+                        var ra2 = a.eligibleUserCount > 0 ? a.completedUserCount / a.eligibleUserCount : 0;
+                        var rb2 = b.eligibleUserCount > 0 ? b.completedUserCount / b.eligibleUserCount : 0;
+                        return (ra2 - rb2) || a.name.localeCompare(b.name);
+                    }
+                    if (f.sort === 'viewers_desc') {
+                        var va = a.completedUserCount + a.inProgressUserCount;
+                        var vb = b.completedUserCount + b.inProgressUserCount;
+                        return (vb - va) || a.name.localeCompare(b.name);
+                    }
+                    // Default: most recently watched
+                    var ta = a.lastWatchedDate ? new Date(a.lastWatchedDate).getTime() : 0;
+                    var tb = b.lastWatchedDate ? new Date(b.lastWatchedDate).getTime() : 0;
+                    return (tb - ta) || a.name.localeCompare(b.name);
+                });
+
+                return filtered;
+            }
+
+            function renderOverview() {
+                var data = state.overview;
+                if (!data) {
+                    return;
+                }
+
+                var f = state.filters;
+                var filtered = filterAndSortOverviewItems(data.items || []);
+
+                var libOptions = '<option value="">All Libraries</option>' +
+                    (data.libraries || []).map(function (l) {
+                        return '<option value="' + escapeHtml(l.id) + '"' + (f.libraryId === l.id ? ' selected' : '') + '>' + escapeHtml(l.name) + '</option>';
+                    }).join('');
+
+                var userOptions = '<option value="">All Users</option>' +
+                    (data.users || []).map(function (u) {
+                        return '<option value="' + escapeHtml(u.id) + '"' + (f.userId === u.id ? ' selected' : '') + '>' + escapeHtml(u.name) + '</option>';
+                    }).join('');
+
+                var doneAllCount = filtered.filter(function (x) { return x.everyoneFinished; }).length;
+                var activeCount = filtered.filter(function (x) { return x.inProgressUserCount > 0; }).length;
+                var unwatchedCount = filtered.filter(function (x) { return x.completedUserCount === 0 && x.inProgressUserCount === 0; }).length;
+
+                var html = '' +
+                    '<div class="wb-card">' +
+                    '  <div class="wb-toolbar">' +
+                    '    <div class="wb-field">' +
+                    '      <label for="wbSearch">Search Shows &amp; Movies</label>' +
+                    '      <input id="wbSearch" class="wb-input" type="text" placeholder="Filter by title..." value="' + escapeHtml(f.search) + '" />' +
+                    '    </div>' +
+                    '    <div class="wb-field">' +
+                    '      <label for="wbType">Media Type</label>' +
+                    '      <select id="wbType" class="wb-select">' +
+                    '        <option value="all"' + (f.mediaType === 'all' ? ' selected' : '') + '>All Media</option>' +
+                    '        <option value="series"' + (f.mediaType === 'series' ? ' selected' : '') + '>TV Shows</option>' +
+                    '        <option value="movie"' + (f.mediaType === 'movie' ? ' selected' : '') + '>Movies</option>' +
+                    '      </select>' +
+                    '    </div>' +
+                    '    <div class="wb-field">' +
+                    '      <label for="wbLibrary">Library</label>' +
+                    '      <select id="wbLibrary" class="wb-select">' + libOptions + '</select>' +
+                    '    </div>' +
+                    '    <div class="wb-field">' +
+                    '      <label for="wbUserFilter">User</label>' +
+                    '      <select id="wbUserFilter" class="wb-select">' + userOptions + '</select>' +
+                    '    </div>' +
+                    '    <div class="wb-field">' +
+                    '      <label for="wbStatusFilter">Status</label>' +
+                    '      <select id="wbStatusFilter" class="wb-select">' +
+                    '        <option value="all"' + (f.status === 'all' ? ' selected' : '') + '>Any Status</option>' +
+                    '        <option value="everyone_finished"' + (f.status === 'everyone_finished' ? ' selected' : '') + '>' + (f.userId ? 'Watched All' : 'Everyone Finished') + '</option>' +
+                    '        <option value="in_progress"' + (f.status === 'in_progress' ? ' selected' : '') + '>In Progress</option>' +
+                    '        <option value="watched_any"' + (f.status === 'watched_any' ? ' selected' : '') + '>' + (f.userId ? 'Watched or Watching' : 'Watched by Anyone') + '</option>' +
+                    '        <option value="unwatched_all"' + (f.status === 'unwatched_all' ? ' selected' : '') + '>' + (f.userId ? 'Not Started' : 'Nobody Watched') + '</option>' +
+                    '      </select>' +
+                    '    </div>' +
+                    '  </div>' +
+                    '  <div class="wb-toolbar-footer">' +
+                    '    <div class="wb-toggles">' +
+                    '      <label class="wb-toggle"><input type="checkbox" id="wbSpecialsChk"' + (f.includeSpecials ? ' checked' : '') + ' /> Include Specials (S00)</label>' +
+                    '      <label class="wb-toggle"><input type="checkbox" id="wbAccessChk"' + (f.onlyUsersWithAccess ? ' checked' : '') + ' /> Only users with library access</label>' +
+                    '      <span class="wb-muted">Sort:' +
+                    '        <select id="wbSort" class="wb-select" style="display:inline-block;width:auto;padding:0.25rem 0.55rem;margin-left:0.35rem;">' +
+                    '          <option value="recent"' + (f.sort === 'recent' ? ' selected' : '') + '>Recently Watched</option>' +
+                    '          <option value="title"' + (f.sort === 'title' ? ' selected' : '') + '>Title (A-Z)</option>' +
+                    '          <option value="completion_desc"' + (f.sort === 'completion_desc' ? ' selected' : '') + '>Most Completed</option>' +
+                    '          <option value="completion_asc"' + (f.sort === 'completion_asc' ? ' selected' : '') + '>Least Completed</option>' +
+                    '          <option value="viewers_desc"' + (f.sort === 'viewers_desc' ? ' selected' : '') + '>Most Viewers</option>' +
+                    '        </select>' +
+                    '      </span>' +
+                    '    </div>' +
+                    '    <div><strong>' + filtered.length + '</strong> items &middot; ' + doneAllCount + ' finished by all &middot; ' + activeCount + ' in progress &middot; ' + unwatchedCount + ' unwatched</div>' +
+                    '  </div>' +
+                    '</div>';
+
+                if (filtered.length === 0) {
+                    html += '<div class="wb-card wb-empty">No movies or TV shows match the current filters.</div>';
+                } else {
+                    html += '<div class="wb-media-list">' + filtered.map(renderOverviewRow).join('') + '</div>';
+                }
+
+                mainEl.innerHTML = html;
+                bindOverviewEvents();
+            }
+
+            function renderOverviewRow(item) {
+                var totalEligible = Math.max(item.eligibleUserCount, 1);
+                var greenPct = (item.completedUserCount / totalEligible) * 100;
+                var bluePct = (item.inProgressUserCount / totalEligible) * 100;
+
+                var metaParts = [];
+                metaParts.push('<span class="wb-badge wb-badge-type">' + (item.type === 'Series' ? 'TV Show' : 'Movie') + '</span>');
+                if (item.productionYear) {
+                    metaParts.push('<span>' + item.productionYear + '</span>');
+                }
+                if (item.type === 'Series') {
+                    metaParts.push('<span>' + item.totalSeasons + (item.totalSeasons === 1 ? ' season' : ' seasons') + ' &middot; ' + item.countedEpisodes + ' eps</span>');
+                } else if (item.runTimeTicks) {
+                    metaParts.push('<span>' + formatDuration(item.runTimeTicks) + '</span>');
+                }
+                if (item.libraryName) {
+                    metaParts.push('<span>&middot; ' + escapeHtml(item.libraryName) + '</span>');
+                }
+
+                var verdict;
+                if (item.everyoneFinished) {
+                    verdict = '<span class="wb-badge wb-badge-green">Everyone finished (' + item.completedUserCount + '/' + item.eligibleUserCount + ')</span>';
+                } else {
+                    verdict = '<span style="font-size:0.84rem;"><strong>' + item.completedUserCount + '/' + item.eligibleUserCount + '</strong> finished' +
+                        (item.inProgressUserCount > 0 ? ' &middot; <span style="color:#38bdf8;">' + item.inProgressUserCount + ' watching</span>' : '') +
+                        '</span>';
+                }
+
+                var visibleChips = item.userStatuses.filter(function (c) {
+                    if (state.filters.userId && c.userId !== state.filters.userId) {
+                        return false;
+                    }
+                    return !state.filters.onlyUsersWithAccess || c.hasLibraryAccess;
+                });
+
+                var chipsHtml = visibleChips.map(function (c) {
+                    var detail = '';
+                    if (c.status === 'completed') {
+                        detail = '&#10003;';
+                    } else if (c.status === 'in_progress') {
+                        detail = item.type === 'Series'
+                            ? (c.watchedEpisodes + '/' + c.totalEpisodes + ' (' + Math.round(c.progressPercent) + '%)')
+                            : (Math.round(c.progressPercent) + '%');
+                    } else {
+                        detail = '&middot;';
+                    }
+                    return '<span class="wb-chip ' + c.status + '" title="' + escapeHtml(c.userName + (c.lastPlayedDate ? ' - Last watched ' + formatExactDate(c.lastPlayedDate) : ' - Not started')) + '">' +
+                        escapeHtml(c.userName) + ' <span>' + detail + '</span></span>';
+                }).join('');
+
+                var posterHtml = item.hasPrimaryImage
+                    ? '<div class="wb-poster"><img loading="lazy" src="' + escapeHtml(itemPosterUrl(item.id, 180)) + '" alt="" onerror="this.remove()" /></div>'
+                    : '<div class="wb-poster">' + (item.type === 'Series' ? 'TV' : 'Film') + '</div>';
+
+                return '' +
+                    '<div class="wb-media-row" data-wb-open-item="' + escapeHtml(item.id) + '">' +
+                    posterHtml +
+                    '  <div>' +
+                    '    <div class="wb-item-title">' + escapeHtml(item.name) + '</div>' +
+                    '    <div class="wb-item-meta">' + metaParts.join('') + '</div>' +
+                    '  </div>' +
+                    '  <div>' +
+                    '    <div class="wb-stack-bar">' +
+                    '      <div class="wb-stack-green" style="width:' + greenPct.toFixed(1) + '%"></div>' +
+                    '      <div class="wb-stack-blue" style="width:' + bluePct.toFixed(1) + '%"></div>' +
+                    '    </div>' +
+                    '    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">' +
+                    verdict +
+                    '      <span class="wb-muted">' + escapeHtml(formatRelativeDate(item.lastWatchedDate)) + '</span>' +
+                    '    </div>' +
+                    '  </div>' +
+                    '  <div class="wb-chips">' + chipsHtml + '</div>' +
+                    '</div>';
+            }
+
+            function bindOverviewEvents() {
+                var searchEl = mainEl.querySelector('#wbSearch');
+                if (searchEl) {
+                    searchEl.addEventListener('input', function () {
+                        state.filters.search = searchEl.value;
+                        renderOverview();
+                        var restored = mainEl.querySelector('#wbSearch');
+                        if (restored) {
+                            restored.focus();
+                            restored.setSelectionRange(restored.value.length, restored.value.length);
+                        }
+                    });
+                }
+
+                var bindSelect = function (selector, key) {
+                    var el = mainEl.querySelector(selector);
+                    if (el) {
+                        el.addEventListener('change', function () {
+                            state.filters[key] = el.value;
+                            renderOverview();
+                        });
+                    }
+                };
+                bindSelect('#wbType', 'mediaType');
+                bindSelect('#wbLibrary', 'libraryId');
+                bindSelect('#wbUserFilter', 'userId');
+                bindSelect('#wbStatusFilter', 'status');
+                bindSelect('#wbSort', 'sort');
+
+                var specialsChk = mainEl.querySelector('#wbSpecialsChk');
+                if (specialsChk) {
+                    specialsChk.addEventListener('change', function () {
+                        state.filters.includeSpecials = specialsChk.checked;
+                        loadOverview();
+                    });
+                }
+
+                var accessChk = mainEl.querySelector('#wbAccessChk');
+                if (accessChk) {
+                    accessChk.addEventListener('change', function () {
+                        state.filters.onlyUsersWithAccess = accessChk.checked;
+                        loadOverview();
+                    });
+                }
+
+                var rows = mainEl.querySelectorAll('[data-wb-open-item]');
+                for (var i = 0; i < rows.length; i++) {
+                    rows[i].addEventListener('click', function () {
+                        var id = this.getAttribute('data-wb-open-item');
+                        if (id) {
+                            loadItemDetail(id);
+                        }
+                    });
+                }
+            }
+
+            function renderItemDetail() {
+                var d = state.itemDetail;
+                if (!d) {
+                    return;
+                }
+
+                var isSeries = d.type === 'Series';
+                var posterHtml = d.hasPrimaryImage
+                    ? '<div class="wb-hero-poster"><img src="' + escapeHtml(itemPosterUrl(d.id, 360)) + '" alt="" onerror="this.remove()" /></div>'
+                    : '<div class="wb-hero-poster">' + (isSeries ? 'TV Show' : 'Movie') + '</div>';
+
+                var metaBadges = [
+                    '<span class="wb-badge wb-badge-type">' + (isSeries ? 'TV Show' : escapeHtml(d.type)) + '</span>'
+                ];
+                if (d.productionYear) {
+                    metaBadges.push('<span class="wb-muted">' + d.productionYear + '</span>');
+                }
+                if (isSeries) {
+                    metaBadges.push('<span class="wb-muted">' + d.totalSeasons + (d.totalSeasons === 1 ? ' Season' : ' Seasons') + ' &middot; ' + d.totalRegularEpisodes + ' Episodes</span>');
+                    if (d.totalSpecialEpisodes > 0) {
+                        metaBadges.push('<span class="wb-muted">' + d.totalSpecialEpisodes + ' Specials (S00)</span>');
+                    }
+                    if (d.seriesStatus) {
+                        metaBadges.push('<span class="wb-badge wb-badge-muted">' + escapeHtml(d.seriesStatus) + '</span>');
+                    }
+                } else if (d.runTimeTicks) {
+                    metaBadges.push('<span class="wb-muted">' + formatDuration(d.runTimeTicks) + '</span>');
+                }
+
+                var verdictHtml;
+                if (d.everyoneFinished) {
+                    verdictHtml = '<span class="wb-badge wb-badge-green">&#10003; Everyone with access has finished this ' + (isSeries ? 'show' : 'movie') + ' (' + d.completedUserCount + '/' + d.eligibleUserCount + ')</span>';
+                } else if (d.completedUserCount === 0 && d.inProgressUserCount === 0) {
+                    verdictHtml = '<span class="wb-badge wb-badge-muted">Nobody has started watching yet</span>';
+                } else {
+                    verdictHtml = '<span class="wb-badge wb-badge-blue">' + d.completedUserCount + ' of ' + d.eligibleUserCount + ' finished' +
+                        (d.inProgressUserCount > 0 ? ' &middot; ' + d.inProgressUserCount + ' still watching' : '') + '</span>';
+                }
+
+                var contextNotice = '';
+                if (d.requestedItemType === 'Episode' || d.requestedItemType === 'Season') {
+                    contextNotice = '<div style="margin-top:0.55rem;"><span class="wb-badge wb-badge-warn">Opened from ' +
+                        escapeHtml(d.requestedItemType) + (d.focusedSeasonNumber !== null ? (' (Season ' + d.focusedSeasonNumber + ')') : '') +
+                        ' &mdash; showing full series breakdown</span></div>';
+                }
+
+                var html = '' +
+                    '<div class="wb-detail-bar">' +
+                    '  <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">' +
+                    '    <button type="button" class="wb-btn" id="wbBackBtn">&larr; All Media</button>' +
+                    '    <button type="button" class="wb-btn" id="wbOpenInJfBtn">Open in Jellyfin &#8599;</button>' +
+                    '  </div>' +
+                    '  <div class="wb-toggles">' +
+                    (isSeries && d.totalSpecialEpisodes > 0
+                        ? '<label class="wb-toggle"><input type="checkbox" id="wbDetailSpecialsChk"' + (d.includeSpecials ? ' checked' : '') + ' /> Include Specials (S00)</label>'
+                        : '') +
+                    '    <label class="wb-toggle"><input type="checkbox" id="wbDetailAccessChk"' + (d.onlyUsersWithLibraryAccess ? ' checked' : '') + ' /> Only users with library access</label>' +
+                    '  </div>' +
+                    '</div>' +
+                    '<div class="wb-card wb-hero">' +
+                    posterHtml +
+                    '  <div>' +
+                    '    <h3 class="wb-hero-title">' + escapeHtml(d.name) + '</h3>' +
+                    '    <div class="wb-item-meta" style="margin-bottom:0.65rem;">' + metaBadges.join('') + '</div>' +
+                    '    <div>' + verdictHtml + '</div>' +
+                    contextNotice +
+                    (d.overview ? '<p class="wb-hero-overview">' + escapeHtml(d.overview) + '</p>' : '') +
+                    '  </div>' +
+                    '</div>' +
+                    '<div class="wb-kpis">' +
+                    '  <div class="wb-kpi"><div class="wb-kpi-value green">' + d.completedUserCount + '</div><div class="wb-kpi-label">' + (isSeries ? 'Watched Entire Show' : 'Watched Movie') + '</div></div>' +
+                    '  <div class="wb-kpi"><div class="wb-kpi-value blue">' + d.inProgressUserCount + '</div><div class="wb-kpi-label">In Progress</div></div>' +
+                    '  <div class="wb-kpi"><div class="wb-kpi-value muted">' + d.unwatchedUserCount + '</div><div class="wb-kpi-label">Not Started</div></div>' +
+                    '  <div class="wb-kpi"><div class="wb-kpi-value">' + d.eligibleUserCount + '</div><div class="wb-kpi-label">' + (d.onlyUsersWithLibraryAccess ? 'Users With Access' : 'Total Users') + '</div></div>' +
+                    '</div>';
+
+                if (isSeries) {
+                    html += '' +
+                        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.85rem;">' +
+                        '  <div style="display:flex;gap:0.5rem;">' +
+                        '    <button type="button" class="wb-tab ' + (state.detailViewMode === 'users' ? 'active' : '') + '" data-wb-detail-mode="users">By User (Expandable)</button>' +
+                        '    <button type="button" class="wb-tab ' + (state.detailViewMode === 'matrix' ? 'active' : '') + '" data-wb-detail-mode="matrix">Episode Matrix (Compare All)</button>' +
+                        '  </div>' +
+                        (state.detailViewMode === 'users'
+                            ? '<div style="display:flex;gap:0.45rem;">' +
+                              '  <button type="button" class="wb-btn" id="wbExpandAllBtn">Expand All</button>' +
+                              '  <button type="button" class="wb-btn" id="wbCollapseAllBtn">Collapse All</button>' +
+                              '</div>'
+                            : renderMatrixSeasonSelector(d)) +
+                        '</div>';
+                }
+
+                if (isSeries && state.detailViewMode === 'matrix') {
+                    html += renderEpisodeMatrix(d);
+                } else {
+                    html += renderUserBreakdownCards(d);
+                }
+
+                mainEl.innerHTML = html;
+                bindItemDetailEvents();
+            }
+
+            function renderMatrixSeasonSelector(d) {
+                var options = '<option value="all"' + (state.matrixSeasonFilter === 'all' ? ' selected' : '') + '>All Seasons</option>' +
+                    (d.seasons || [])
+                        .filter(function (s) { return d.includeSpecials || !s.isSpecial; })
+                        .map(function (s) {
+                            var val = String(s.seasonNumber);
+                            return '<option value="' + val + '"' + (state.matrixSeasonFilter === val ? ' selected' : '') + '>' +
+                                escapeHtml(s.name) + ' (' + s.episodeCount + ')</option>';
+                        }).join('');
+
+                return '<select id="wbMatrixSeasonSelect" class="wb-select" style="width:auto;min-width:170px;">' + options + '</select>';
+            }
+
+            function renderUserBreakdownCards(d) {
+                var isSeries = d.type === 'Series';
+                var visibleUsers = (d.users || []).filter(function (u) {
+                    return !d.onlyUsersWithLibraryAccess || u.hasLibraryAccess;
+                });
+
+                if (visibleUsers.length === 0) {
+                    return '<div class="wb-card wb-empty">No users match the current library access filter.</div>';
+                }
+
+                return visibleUsers.map(function (u) {
+                    var statusBadge;
+                    if (u.status === 'completed') {
+                        statusBadge = '<span class="wb-badge wb-badge-green">&#10003; ' + (isSeries ? 'Watched All' : 'Watched') + '</span>';
+                    } else if (u.status === 'in_progress') {
+                        statusBadge = '<span class="wb-badge wb-badge-blue">In Progress &middot; ' + Math.round(u.progressPercent) + '%</span>';
+                    } else {
+                        statusBadge = '<span class="wb-badge wb-badge-muted">Not Started</span>';
+                    }
+
+                    var progressText;
+                    if (isSeries) {
+                        progressText = '<strong>' + u.watchedEpisodes + ' / ' + u.totalEpisodes + '</strong> episodes (' + u.progressPercent.toFixed(u.progressPercent % 1 === 0 ? 0 : 1) + '%)';
+                        if (!d.includeSpecials && u.totalSpecials > 0 && u.watchedSpecials > 0) {
+                            progressText += ' <span class="wb-muted">+' + u.watchedSpecials + '/' + u.totalSpecials + ' specials</span>';
+                        }
+                    } else if (u.status === 'completed') {
+                        progressText = u.playCount > 1 ? ('Watched ' + u.playCount + '&times;') : 'Finished';
+                    } else if (u.status === 'in_progress') {
+                        progressText = Math.round(u.progressPercent) + '% watched' +
+                            (u.remainingTicks > 0 ? ' &middot; ' + formatDuration(u.remainingTicks) + ' left' : '');
+                    } else {
+                        progressText = '0% watched';
+                    }
+
+                    var activityLines = [];
+                    if (u.lastPlayedDate) {
+                        activityLines.push('<div title="' + escapeHtml(formatExactDate(u.lastPlayedDate)) + '">Last: <strong>' +
+                            (u.lastWatchedEpisodeCode ? escapeHtml(u.lastWatchedEpisodeCode) + ' &middot; ' : '') +
+                            escapeHtml(formatRelativeDate(u.lastPlayedDate)) + '</strong></div>');
+                    } else if (u.lastWatchedEpisodeCode) {
+                        activityLines.push('<div>Last watched: <strong>' + escapeHtml(u.lastWatchedEpisodeCode) + '</strong></div>');
+                    } else {
+                        activityLines.push('<div class="wb-muted">No watch activity</div>');
+                    }
+
+                    if (isSeries && u.status !== 'completed' && u.nextUnwatchedEpisodeCode) {
+                        activityLines.push('<div class="wb-muted">Up next: ' + escapeHtml(u.nextUnwatchedEpisodeCode) +
+                            (u.nextUnwatchedEpisodeName ? ' &mdash; ' + escapeHtml(u.nextUnwatchedEpisodeName) : '') + '</div>');
+                    }
+
+                    var isExpanded = isSeries && !!state.expandedUsers[u.userId];
+                    var expandControl = isSeries
+                        ? '<button type="button" class="wb-btn" data-wb-toggle-user="' + escapeHtml(u.userId) + '">' + (isExpanded ? 'Hide Seasons &#9652;' : 'Seasons &#9662;') + '</button>'
+                        : '';
+
+                    var seasonsHtml = '';
+                    if (isExpanded) {
+                        var seasonsToShow = (u.seasons || []).filter(function (s) {
+                            return d.includeSpecials || !s.isSpecial || s.watchedEpisodes > 0;
+                        });
+                        seasonsHtml = '<div class="wb-seasons-panel">' + seasonsToShow.map(function (s) {
+                            var sBadge = s.isCompleted
+                                ? '<span class="wb-badge wb-badge-green">&#10003; Complete</span>'
+                                : (s.watchedEpisodes > 0 || s.progressPercent > 0
+                                    ? '<span class="wb-badge wb-badge-blue">' + s.watchedEpisodes + '/' + s.totalEpisodes + ' (' + Math.round(s.progressPercent) + '%)</span>'
+                                    : '<span class="wb-badge wb-badge-muted">0/' + s.totalEpisodes + '</span>');
+
+                            var epsHtml = s.episodes.map(function (ep) {
+                                var cls = ep.played ? 'played' : (ep.inProgress ? 'in_progress' : 'unwatched');
+                                if (d.focusedEpisodeId && ep.episodeId === d.focusedEpisodeId) {
+                                    cls += ' focused';
+                                }
+                                var epLabel = ep.episodeNumber !== null && ep.episodeNumber !== undefined
+                                    ? ('E' + String(ep.episodeNumber).padStart(2, '0'))
+                                    : ep.episodeCode;
+                                var tip = ep.episodeCode + ' - ' + ep.name + ' | ' +
+                                    (ep.played ? 'Watched' : (ep.inProgress ? (Math.round(ep.progressPercent) + '% watched') : 'Unwatched')) +
+                                    (ep.lastPlayedDate ? (' (' + formatExactDate(ep.lastPlayedDate) + ')') : '');
+
+                                return '<div class="wb-ep-pill ' + cls + '" title="' + escapeHtml(tip) + '">' +
+                                    escapeHtml(epLabel) +
+                                    (ep.inProgress ? '<div class="wb-ep-mini-bar" style="width:' + Math.round(ep.progressPercent) + '%"></div>' : '') +
+                                    '</div>';
+                            }).join('');
+
+                            return '' +
+                                '<div class="wb-season-block">' +
+                                '  <div class="wb-season-head">' +
+                                '    <span>' + escapeHtml(s.seasonName) + (s.isSpecial && !d.includeSpecials ? ' <span class="wb-muted">(not counted)</span>' : '') + '</span>' +
+                                '    <span>' + sBadge + '</span>' +
+                                '  </div>' +
+                                '  <div class="wb-bar" style="margin-bottom:0.5rem;"><div class="wb-bar-fill ' + (s.isCompleted ? 'completed' : (s.progressPercent > 0 ? 'in_progress' : 'unwatched')) + '" style="width:' + s.progressPercent + '%"></div></div>' +
+                                '  <div class="wb-ep-grid">' + epsHtml + '</div>' +
+                                '</div>';
+                        }).join('') + '</div>';
+                    }
+
+                    return '' +
+                        '<div class="wb-user-card' + (u.hasLibraryAccess ? '' : ' no-access') + '">' +
+                        '  <div class="wb-user-head' + (isSeries ? ' expandable' : '') + '" ' + (isSeries ? ('data-wb-toggle-user="' + escapeHtml(u.userId) + '"') : '') + '>' +
+                        renderAvatarHtml(u.userId, u.userName, u.hasPrimaryImage) +
+                        '    <div>' +
+                        '      <div style="font-weight:600;color:#fff;margin-bottom:0.25rem;">' + escapeHtml(u.userName) +
+                        (u.isAdmin ? ' <span class="wb-badge wb-badge-type">Admin</span>' : '') +
+                        (!u.hasLibraryAccess ? ' <span class="wb-badge wb-badge-warn">No Access</span>' : '') +
+                        '      </div>' +
+                        statusBadge +
+                        '    </div>' +
+                        '    <div>' +
+                        '      <div style="font-size:0.86rem;margin-bottom:0.35rem;">' + progressText + '</div>' +
+                        '      <div class="wb-bar"><div class="wb-bar-fill ' + u.status + '" style="width:' + u.progressPercent + '%"></div></div>' +
+                        '    </div>' +
+                        '    <div style="font-size:0.84rem;">' + activityLines.join('') + '</div>' +
+                        '    <div>' + expandControl + '</div>' +
+                        '  </div>' +
+                        seasonsHtml +
+                        '</div>';
+                }).join('');
+            }
+
+            function renderEpisodeMatrix(d) {
+                var visibleUsers = (d.users || []).filter(function (u) {
+                    return !d.onlyUsersWithLibraryAccess || u.hasLibraryAccess;
+                });
+
+                var userEpisodeMap = {};
+                visibleUsers.forEach(function (u) {
+                    var map = {};
+                    (u.seasons || []).forEach(function (s) {
+                        (s.episodes || []).forEach(function (ep) {
+                            map[ep.episodeId] = ep;
+                        });
+                    });
+                    userEpisodeMap[u.userId] = map;
+                });
+
+                var seasons = (d.seasons || []).filter(function (s) {
+                    if (!d.includeSpecials && s.isSpecial) {
+                        return false;
+                    }
+                    if (state.matrixSeasonFilter !== 'all' && String(s.seasonNumber) !== state.matrixSeasonFilter) {
+                        return false;
+                    }
+                    return true;
+                });
+
+                var headerCols = visibleUsers.map(function (u) {
+                    return '<th>' + escapeHtml(u.userName) + '<div class="wb-muted" style="font-weight:400;">' + u.watchedEpisodes + '/' + u.totalEpisodes + '</div></th>';
+                }).join('');
+
+                var bodyRows = [];
+                seasons.forEach(function (s) {
+                    bodyRows.push('<tr class="wb-matrix-season"><td colspan="' + (visibleUsers.length + 1) + '">' + escapeHtml(s.name) + ' (' + s.episodeCount + ' episodes)</td></tr>');
+                    s.episodes.forEach(function (ep) {
+                        var isFocused = d.focusedEpisodeId && ep.id === d.focusedEpisodeId;
+                        var cells = visibleUsers.map(function (u) {
+                            var rec = userEpisodeMap[u.userId][ep.id];
+                            if (!rec) {
+                                return '<td class="wb-cell-none">&middot;</td>';
+                            }
+                            if (rec.played) {
+                                return '<td class="wb-cell-ok" title="' + escapeHtml(u.userName + ' - Watched' + (rec.lastPlayedDate ? ' (' + formatExactDate(rec.lastPlayedDate) + ')' : '')) + '">&#10003;</td>';
+                            }
+                            if (rec.inProgress) {
+                                return '<td class="wb-cell-prog" title="' + escapeHtml(u.userName + ' - ' + Math.round(rec.progressPercent) + '% watched') + '">' + Math.round(rec.progressPercent) + '%</td>';
+                            }
+                            return '<td class="wb-cell-none" title="' + escapeHtml(u.userName + ' - Unwatched') + '">&middot;</td>';
+                        }).join('');
+
+                        bodyRows.push(
+                            '<tr' + (isFocused ? ' class="wb-matrix-focused"' : '') + '>' +
+                            '<td title="' + escapeHtml(ep.episodeCode + ' - ' + ep.name) + '"><strong>' + escapeHtml(ep.episodeCode) + '</strong> ' + escapeHtml(ep.name) + '</td>' +
+                            cells +
+                            '</tr>'
+                        );
+                    });
+                });
+
+                return '' +
+                    '<div class="wb-matrix-wrap">' +
+                    '  <table class="wb-matrix">' +
+                    '    <thead><tr><th>Episode</th>' + headerCols + '</tr></thead>' +
+                    '    <tbody>' + bodyRows.join('') + '</tbody>' +
+                    '  </table>' +
+                    '</div>';
+            }
+
+            function bindItemDetailEvents() {
+                var backBtn = mainEl.querySelector('#wbBackBtn');
+                if (backBtn) {
+                    backBtn.addEventListener('click', function () {
+                        updateHashItemId(null);
+                        loadOverview();
+                    });
+                }
+
+                var openBtn = mainEl.querySelector('#wbOpenInJfBtn');
+                if (openBtn && state.itemDetail) {
+                    openBtn.addEventListener('click', function () {
+                        var route = 'details?id=' + encodeURIComponent(state.itemDetail.id);
+                        if (window.Dashboard && typeof window.Dashboard.navigate === 'function') {
+                            window.Dashboard.navigate(route);
+                        } else {
+                            window.location.hash = '#/' + route;
+                        }
+                    });
+                }
+
+                var specChk = mainEl.querySelector('#wbDetailSpecialsChk');
+                if (specChk) {
+                    specChk.addEventListener('change', function () {
+                        state.filters.includeSpecials = specChk.checked;
+                        loadItemDetail(state.itemId);
+                    });
+                }
+
+                var accChk = mainEl.querySelector('#wbDetailAccessChk');
+                if (accChk) {
+                    accChk.addEventListener('change', function () {
+                        state.filters.onlyUsersWithAccess = accChk.checked;
+                        loadItemDetail(state.itemId);
+                    });
+                }
+
+                var modeBtns = mainEl.querySelectorAll('[data-wb-detail-mode]');
+                for (var i = 0; i < modeBtns.length; i++) {
+                    modeBtns[i].addEventListener('click', function () {
+                        state.detailViewMode = this.getAttribute('data-wb-detail-mode');
+                        renderItemDetail();
+                    });
+                }
+
+                var seasonSelect = mainEl.querySelector('#wbMatrixSeasonSelect');
+                if (seasonSelect) {
+                    seasonSelect.addEventListener('change', function () {
+                        state.matrixSeasonFilter = seasonSelect.value;
+                        renderItemDetail();
+                    });
+                }
+
+                var expandAll = mainEl.querySelector('#wbExpandAllBtn');
+                if (expandAll && state.itemDetail) {
+                    expandAll.addEventListener('click', function () {
+                        state.itemDetail.users.forEach(function (u) {
+                            state.expandedUsers[u.userId] = true;
+                        });
+                        renderItemDetail();
+                    });
+                }
+
+                var collapseAll = mainEl.querySelector('#wbCollapseAllBtn');
+                if (collapseAll) {
+                    collapseAll.addEventListener('click', function () {
+                        state.expandedUsers = {};
+                        renderItemDetail();
+                    });
+                }
+
+                var toggles = mainEl.querySelectorAll('[data-wb-toggle-user]');
+                for (var j = 0; j < toggles.length; j++) {
+                    toggles[j].addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        var uid = this.getAttribute('data-wb-toggle-user');
+                        state.expandedUsers[uid] = !state.expandedUsers[uid];
+                        renderItemDetail();
+                    });
+                }
+            }
+
+            function renderUsersView() {
+                var users = (state.overview && state.overview.users) || [];
+                var detail = state.userDetail;
+
+                var tilesHtml = users.map(function (u) {
+                    var active = detail && detail.user && detail.user.id === u.id;
+                    return '' +
+                        '<div class="wb-user-tile' + (active ? ' active' : '') + '" data-wb-pick-user="' + escapeHtml(u.id) + '">' +
+                        renderAvatarHtml(u.id, u.name, u.hasPrimaryImage) +
+                        '  <div>' +
+                        '    <div style="font-weight:600;color:#fff;">' + escapeHtml(u.name) + '</div>' +
+                        '    <div class="wb-muted">' + u.showsCompleted + ' shows done &middot; ' + u.showsInProgress + ' watching &middot; ' + u.moviesWatched + ' movies</div>' +
+                        '  </div>' +
+                        '</div>';
+                }).join('');
+
+                var bodyHtml = '';
+                if (detail) {
+                    var u = detail.user;
+                    bodyHtml += '' +
+                        '<div class="wb-kpis">' +
+                        '  <div class="wb-kpi"><div class="wb-kpi-value green">' + u.showsCompleted + '</div><div class="wb-kpi-label">Shows Finished</div></div>' +
+                        '  <div class="wb-kpi"><div class="wb-kpi-value blue">' + u.showsInProgress + '</div><div class="wb-kpi-label">Shows In Progress</div></div>' +
+                        '  <div class="wb-kpi"><div class="wb-kpi-value green">' + u.moviesWatched + '</div><div class="wb-kpi-label">Movies Watched</div></div>' +
+                        '  <div class="wb-kpi"><div class="wb-kpi-value">' + u.totalEpisodesWatched + '</div><div class="wb-kpi-label">Episodes Watched</div></div>' +
+                        '</div>';
+
+                    bodyHtml += renderUserShowsSection('Shows In Progress', detail.showsInProgress, false);
+                    bodyHtml += renderUserMoviesSection('Movies In Progress', detail.moviesInProgress, false);
+                    bodyHtml += renderUserShowsSection('Completed Shows (Watched All)', detail.showsCompleted, true);
+                    bodyHtml += renderUserMoviesSection('Watched Movies', detail.moviesWatched, true);
+                }
+
+                mainEl.innerHTML = '<div class="wb-user-grid">' + tilesHtml + '</div>' + bodyHtml;
+
+                var tiles = mainEl.querySelectorAll('[data-wb-pick-user]');
+                for (var i = 0; i < tiles.length; i++) {
+                    tiles[i].addEventListener('click', function () {
+                        loadUsersView(this.getAttribute('data-wb-pick-user'));
+                    });
+                }
+
+                var openItems = mainEl.querySelectorAll('[data-wb-open-item]');
+                for (var j = 0; j < openItems.length; j++) {
+                    openItems[j].addEventListener('click', function () {
+                        loadItemDetail(this.getAttribute('data-wb-open-item'));
+                    });
+                }
+            }
+
+            function renderUserShowsSection(title, shows, completed) {
+                var html = '<h3 class="wb-section-title">' + escapeHtml(title) + ' <span class="wb-badge wb-badge-type">' + shows.length + '</span></h3>';
+                if (!shows.length) {
+                    return html + '<div class="wb-card wb-empty" style="padding:1.25rem;">None yet.</div>';
+                }
+                html += '<div class="wb-media-list">' + shows.map(function (s) {
+                    var poster = s.hasPrimaryImage
+                        ? '<div class="wb-poster"><img loading="lazy" src="' + escapeHtml(itemPosterUrl(s.id, 180)) + '" alt="" onerror="this.remove()" /></div>'
+                        : '<div class="wb-poster">TV</div>';
+                    return '' +
+                        '<div class="wb-media-row" data-wb-open-item="' + escapeHtml(s.id) + '" style="grid-template-columns:54px minmax(180px,1.5fr) minmax(200px,1.2fr) minmax(160px,1fr);">' +
+                        poster +
+                        '  <div>' +
+                        '    <div class="wb-item-title">' + escapeHtml(s.name) + '</div>' +
+                        '    <div class="wb-item-meta">' + (s.productionYear ? ('<span>' + s.productionYear + '</span>') : '') + '</div>' +
+                        '  </div>' +
+                        '  <div>' +
+                        '    <div style="font-size:0.85rem;margin-bottom:0.35rem;"><strong>' + s.watchedEpisodes + '/' + s.totalEpisodes + '</strong> episodes (' + Math.round(s.progressPercent) + '%)</div>' +
+                        '    <div class="wb-bar"><div class="wb-bar-fill ' + (completed ? 'completed' : 'in_progress') + '" style="width:' + s.progressPercent + '%"></div></div>' +
+                        '  </div>' +
+                        '  <div class="wb-muted">' +
+                        (s.lastPlayedDate ? ('<div>Last: ' + escapeHtml(formatRelativeDate(s.lastPlayedDate)) + '</div>') : '') +
+                        (!completed && s.nextUnwatchedEpisodeCode ? ('<div>Next: <strong>' + escapeHtml(s.nextUnwatchedEpisodeCode) + '</strong></div>') : '') +
+                        '  </div>' +
+                        '</div>';
+                }).join('') + '</div>';
+                return html;
+            }
+
+            function renderUserMoviesSection(title, movies, completed) {
+                var html = '<h3 class="wb-section-title">' + escapeHtml(title) + ' <span class="wb-badge wb-badge-type">' + movies.length + '</span></h3>';
+                if (!movies.length) {
+                    return html + '<div class="wb-card wb-empty" style="padding:1.25rem;">None yet.</div>';
+                }
+                html += '<div class="wb-media-list">' + movies.map(function (m) {
+                    var poster = m.hasPrimaryImage
+                        ? '<div class="wb-poster"><img loading="lazy" src="' + escapeHtml(itemPosterUrl(m.id, 180)) + '" alt="" onerror="this.remove()" /></div>'
+                        : '<div class="wb-poster">Film</div>';
+                    return '' +
+                        '<div class="wb-media-row" data-wb-open-item="' + escapeHtml(m.id) + '" style="grid-template-columns:54px minmax(180px,1.5fr) minmax(200px,1.2fr) minmax(160px,1fr);">' +
+                        poster +
+                        '  <div>' +
+                        '    <div class="wb-item-title">' + escapeHtml(m.name) + '</div>' +
+                        '    <div class="wb-item-meta">' +
+                        (m.productionYear ? ('<span>' + m.productionYear + '</span>') : '') +
+                        (m.runTimeTicks ? ('<span>&middot; ' + formatDuration(m.runTimeTicks) + '</span>') : '') +
+                        '    </div>' +
+                        '  </div>' +
+                        '  <div>' +
+                        (completed
+                            ? '<span class="wb-badge wb-badge-green">&#10003; Watched' + (m.playCount > 1 ? (' ' + m.playCount + '&times;') : '') + '</span>'
+                            : '<div style="font-size:0.85rem;margin-bottom:0.35rem;">' + Math.round(m.progressPercent) + '% watched' + (m.remainingTicks ? ' &middot; ' + formatDuration(m.remainingTicks) + ' left' : '') + '</div>' +
+                              '<div class="wb-bar"><div class="wb-bar-fill in_progress" style="width:' + m.progressPercent + '%"></div></div>') +
+                        '  </div>' +
+                        '  <div class="wb-muted">' + escapeHtml(formatRelativeDate(m.lastPlayedDate)) + '</div>' +
+                        '</div>';
+                }).join('') + '</div>';
+                return html;
+            }
+
+            function renderSettingsView(saved) {
+                var c = state.settings || {};
+                mainEl.innerHTML = '' +
+                    '<div class="wb-card">' +
+                    '  <h3 style="margin-top:0;">Plugin Settings</h3>' +
+                    '  <form id="wbSettingsForm" class="wb-settings-list">' +
+                    '    <div class="wb-setting-row">' +
+                    '      <label class="wb-toggle"><input type="checkbox" id="cfgSpecials"' + (c.includeSpecialsByDefault ? ' checked' : '') + ' /> Count Specials (Season 0) toward "Watched All" by default</label>' +
+                    '      <span class="wb-muted">Leave unchecked so missing DVD extras or specials do not prevent a show from showing as 100% watched.</span>' +
+                    '    </div>' +
+                    '    <div class="wb-setting-row">' +
+                    '      <label class="wb-toggle"><input type="checkbox" id="cfgAccess"' + (c.onlyUsersWithLibraryAccess !== false ? ' checked' : '') + ' /> Only count users with library access by default</label>' +
+                    '      <span class="wb-muted">Prevents restricted or kids profiles from lowering completion counts on libraries they cannot see.</span>' +
+                    '    </div>' +
+                    '    <div class="wb-setting-row">' +
+                    '      <label class="wb-toggle"><input type="checkbox" id="cfgDisabled"' + (c.includeDisabledUsers ? ' checked' : '') + ' /> Include disabled Jellyfin user accounts</label>' +
+                    '    </div>' +
+                    '    <div class="wb-setting-row">' +
+                    '      <label class="wb-toggle"><input type="checkbox" id="cfgInject"' + (c.enableContextMenuInjection !== false ? ' checked' : '') + ' /> Add shortcut to the More (&#8942;) context menu (Admins only)</label>' +
+                    '      <span class="wb-muted">Reload your browser tab after changing this setting.</span>' +
+                    '    </div>' +
+                    '    <div class="wb-setting-row">' +
+                    '      <label for="cfgLabel" style="font-size:0.85rem;color:rgba(255,255,255,0.85);">Context menu button label</label>' +
+                    '      <input id="cfgLabel" class="wb-input" type="text" maxlength="48" value="' + escapeHtml(c.contextMenuLabel || 'Watch Breakdown') + '" />' +
+                    '    </div>' +
+                    '    <div><button type="submit" class="wb-btn wb-btn-primary">Save Settings</button></div>' +
+                    (saved ? '<div class="wb-success">Settings saved! Refresh the page to apply context menu label/injection changes.</div>' : '') +
+                    '  </form>' +
+                    '</div>';
+
+                var form = mainEl.querySelector('#wbSettingsForm');
+                if (form) {
+                    form.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        showError(null);
+                        var payload = {
+                            includeSpecialsByDefault: mainEl.querySelector('#cfgSpecials').checked,
+                            onlyUsersWithLibraryAccess: mainEl.querySelector('#cfgAccess').checked,
+                            includeDisabledUsers: mainEl.querySelector('#cfgDisabled').checked,
+                            enableContextMenuInjection: mainEl.querySelector('#cfgInject').checked,
+                            contextMenuLabel: mainEl.querySelector('#cfgLabel').value
+                        };
+                        apiPost('WatchBreakdown/api/config', payload)
+                            .then(function (updated) {
+                                state.settings = updated;
+                                state.filters.includeSpecials = null;
+                                state.filters.onlyUsersWithAccess = null;
+                                state.overview = null;
+                                renderSettingsView(true);
+                            })
+                            .catch(function (err) {
+                                showError(extractErrorMessage(err, 'Failed to save settings.'));
+                            });
+                    });
+                }
+            }
+
+            // -------------------- NAVIGATION & LIFECYCLE --------------------
+
+            var navTabs = pageEl.querySelectorAll('.wb-tab');
+            for (var t = 0; t < navTabs.length; t++) {
+                navTabs[t].addEventListener('click', function () {
+                    var target = this.getAttribute('data-wb-tab');
+                    if (target === 'overview') {
+                        updateHashItemId(null);
+                        loadOverview();
+                    } else if (target === 'users') {
+                        loadUsersView(state.selectedUserId);
+                    } else if (target === 'settings') {
+                        loadSettingsView();
+                    }
+                });
+            }
+
+            refreshBtn.addEventListener('click', function () {
+                if (state.mode === 'detail' && state.itemId) {
+                    loadItemDetail(state.itemId);
+                } else if (state.mode === 'users') {
+                    state.overview = null;
+                    loadUsersView(state.selectedUserId);
+                } else if (state.mode === 'settings') {
+                    loadSettingsView();
+                } else {
+                    loadOverview();
+                }
+            });
+
+            var lastInitTimestamp = 0;
+            function initializePage() {
+                var now = Date.now();
+                if (now - lastInitTimestamp < 150) {
+                    return;
+                }
+                lastInitTimestamp = now;
+
+                var requestedItemId = readRequestedItemId();
+                if (requestedItemId) {
+                    loadItemDetail(requestedItemId);
+                } else {
+                    loadOverview();
+                }
+            }
+
+            pageEl.addEventListener('pageshow', initializePage);
+            pageEl.addEventListener('viewshow', initializePage);
+
+            // Handle navigating directly from one Watch Breakdown item to another via hash change.
+            window.addEventListener('hashchange', function () {
+                if (!document.body.contains(pageEl) || pageEl.classList.contains('hide')) {
+                    return;
+                }
+                var requestedItemId = readRequestedItemId();
+                if (requestedItemId && requestedItemId !== state.itemId) {
+                    loadItemDetail(requestedItemId);
+                }
+            });
+
+            // Trigger immediately in case pageshow already fired before script evaluation.
+            if (window.ApiClient) {
+                initializePage();
+            }
+        })();
+    </script>
+</div>
+</body>
+</html>

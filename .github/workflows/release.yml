@@ -1,0 +1,181 @@
+name: Release Plugin
+
+on:
+  push:
+    tags:
+      - 'v*.*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '4-part plugin version (e.g. 1.0.0.0)'
+        required: true
+        default: '1.0.0.0'
+      changelog:
+        description: 'Release changelog entry'
+        required: false
+        default: 'Release build for Jellyfin 10.11.x (.NET 9).'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version and tag
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            RAW_VERSION="${{ inputs.version }}"
+            CHANGELOG="${{ inputs.changelog }}"
+          else
+            RAW_VERSION="${GITHUB_REF_NAME#v}"
+            CHANGELOG="Release v${RAW_VERSION} for Jellyfin 10.11.x (.NET 9)."
+          fi
+
+          if ! [[ "$RAW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Error: Version must be 4-part numeric (e.g. 1.0.0.0). Got: '$RAW_VERSION'"
+            exit 1
+          fi
+
+          TAG="v${RAW_VERSION}"
+          TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
+
+          echo "version=${RAW_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "timestamp=${TIMESTAMP}" >> "$GITHUB_OUTPUT"
+          echo "default_branch=${DEFAULT_BRANCH}" >> "$GITHUB_OUTPUT"
+          {
+            echo "changelog<<EOF"
+            echo "${CHANGELOG}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore, build, and test
+        run: |
+          dotnet restore Jellyfin.Plugin.WatchBreakdown.sln --configfile NuGet.Config
+          dotnet build Jellyfin.Plugin.WatchBreakdown/Jellyfin.Plugin.WatchBreakdown.csproj \
+            --no-restore -c Release \
+            -p:Version=${{ steps.meta.outputs.version }} \
+            -p:AssemblyVersion=${{ steps.meta.outputs.version }} \
+            -p:FileVersion=${{ steps.meta.outputs.version }}
+          dotnet test Jellyfin.Plugin.WatchBreakdown.Tests/Jellyfin.Plugin.WatchBreakdown.Tests.csproj \
+            --no-restore -c Release
+
+      - name: Package plugin zip and compute MD5 checksum
+        id: pkg
+        shell: bash
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          TIMESTAMP="${{ steps.meta.outputs.timestamp }}"
+          OWNER="${{ github.repository_owner }}"
+          STAGE="${RUNNER_TEMP}/WatchBreakdown_${VERSION}"
+          ZIP_NAME="Jellyfin.Plugin.WatchBreakdown_${VERSION}.zip"
+          ZIP_PATH="${RUNNER_TEMP}/${ZIP_NAME}"
+
+          rm -rf "$STAGE" "$ZIP_PATH"
+          mkdir -p "$STAGE"
+          cp "Jellyfin.Plugin.WatchBreakdown/bin/Release/net9.0/Jellyfin.Plugin.WatchBreakdown.dll" "$STAGE/"
+
+          cat > "$STAGE/meta.json" <<EOF
+          {
+            "guid": "e7b49b5a-3c14-4d8e-9a21-6f8c04d2b910",
+            "name": "Watch Breakdown",
+            "overview": "Cross-user watch status and full-series completion breakdown with More (⋮) context menu shortcut.",
+            "description": "Admin dashboard and More (⋮) context menu shortcut showing who has watched each movie and TV show, including per-season and per-episode completion.",
+            "owner": "${OWNER}",
+            "category": "Administration",
+            "version": "${VERSION}",
+            "targetAbi": "10.11.0.0",
+            "timestamp": "${TIMESTAMP}",
+            "status": "Active",
+            "autoUpdate": false
+          }
+          EOF
+
+          (cd "$STAGE" && zip -r "$ZIP_PATH" .)
+          CHECKSUM="$(md5sum "$ZIP_PATH" | awk '{print $1}')"
+
+          echo "zip_name=${ZIP_NAME}" >> "$GITHUB_OUTPUT"
+          echo "zip_path=${ZIP_PATH}" >> "$GITHUB_OUTPUT"
+          echo "checksum=${CHECKSUM}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          ZIP_PATH="${{ steps.pkg.outputs.zip_path }}"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_PATH" --clobber
+          else
+            gh release create "$TAG" "$ZIP_PATH" \
+              --title "Watch Breakdown ${TAG}" \
+              --notes "${{ steps.meta.outputs.changelog }}"
+          fi
+
+      - name: Update manifest.json on default branch
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          TIMESTAMP: ${{ steps.meta.outputs.timestamp }}
+          CHANGELOG: ${{ steps.meta.outputs.changelog }}
+          ZIP_NAME: ${{ steps.pkg.outputs.zip_name }}
+          CHECKSUM: ${{ steps.pkg.outputs.checksum }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ steps.meta.outputs.default_branch }}
+        run: |
+          git fetch origin "$DEFAULT_BRANCH"
+          git checkout "$DEFAULT_BRANCH"
+
+          python3 - <<'PYEOF'
+          import json
+          import os
+          from pathlib import Path
+
+          manifest_path = Path("manifest.json")
+          data = json.loads(manifest_path.read_text(encoding="utf-8"))
+          plugin = data[0]
+          plugin["owner"] = os.environ["OWNER"]
+
+          new_entry = {
+              "version": os.environ["VERSION"],
+              "changelog": os.environ["CHANGELOG"].strip(),
+              "targetAbi": "10.11.0.0",
+              "sourceUrl": f"https://github.com/{os.environ['REPO']}/releases/download/{os.environ['TAG']}/{os.environ['ZIP_NAME']}",
+              "checksum": os.environ["CHECKSUM"],
+              "timestamp": os.environ["TIMESTAMP"],
+          }
+
+          versions = [
+              v for v in plugin.get("versions", [])
+              if v.get("version") != new_entry["version"]
+              and "YOUR_GITHUB_USERNAME" not in v.get("sourceUrl", "")
+          ]
+          versions.insert(0, new_entry)
+          plugin["versions"] = versions
+
+          manifest_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+          PYEOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[skip ci] Update manifest.json for ${TAG}"
+            git push origin "$DEFAULT_BRANCH"
+          fi
