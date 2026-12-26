@@ -7,13 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '4-part plugin version (e.g. 1.0.0.0)'
+        description: '4-part plugin version (e.g. 1.1.0.0)'
         required: true
-        default: '1.0.0.0'
+        default: '1.1.0.0'
       changelog:
         description: 'Release changelog entry'
         required: false
-        default: 'Release build for Jellyfin 10.11.x (.NET 9).'
+        default: 'Release build for Jellyfin 12.4.x (.NET 10).'
 
 permissions:
   contents: write
@@ -36,7 +36,7 @@ jobs:
             CHANGELOG="${{ inputs.changelog }}"
           else
             RAW_VERSION="${GITHUB_REF_NAME#v}"
-            CHANGELOG="Release v${RAW_VERSION} for Jellyfin 10.11.x (.NET 9)."
+            CHANGELOG="Release v${RAW_VERSION} for Jellyfin 12.4.x (.NET 10)."
           fi
 
           if ! [[ "$RAW_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -58,10 +58,10 @@ jobs:
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Setup .NET 9
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Restore, build, and test
         run: |
@@ -87,7 +87,7 @@ jobs:
 
           rm -rf "$STAGE" "$ZIP_PATH"
           mkdir -p "$STAGE"
-          cp "Jellyfin.Plugin.WatchBreakdown/bin/Release/net9.0/Jellyfin.Plugin.WatchBreakdown.dll" "$STAGE/"
+          cp "Jellyfin.Plugin.WatchBreakdown/bin/Release/net10.0/Jellyfin.Plugin.WatchBreakdown.dll" "$STAGE/"
 
           cat > "$STAGE/meta.json" <<EOF
           {
@@ -98,7 +98,7 @@ jobs:
             "owner": "${OWNER}",
             "category": "Administration",
             "version": "${VERSION}",
-            "targetAbi": "10.11.0.0",
+            "targetAbi": "12.4.0.0",
             "timestamp": "${TIMESTAMP}",
             "status": "Active",
             "autoUpdate": false
@@ -156,7 +156,7 @@ jobs:
           new_entry = {
               "version": os.environ["VERSION"],
               "changelog": os.environ["CHANGELOG"].strip(),
-              "targetAbi": "10.11.0.0",
+              "targetAbi": "12.4.0.0",
               "sourceUrl": f"https://github.com/{os.environ['REPO']}/releases/download/{os.environ['TAG']}/{os.environ['ZIP_NAME']}",
               "checksum": os.environ["CHECKSUM"],
               "timestamp": os.environ["TIMESTAMP"],

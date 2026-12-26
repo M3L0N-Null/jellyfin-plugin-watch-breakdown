@@ -90,7 +90,7 @@ public class WatchBreakdownServiceTests
             .Returns([s1e1, s1e2, s0e1]);
 
         var userMgrMock = new Mock<IUserManager>();
-        userMgrMock.Setup(m => m.Users).Returns([alice, bob, carol, kid, disabled]);
+        userMgrMock.Setup(m => m.GetUsers()).Returns([alice, bob, carol, kid, disabled]);
 
         var userDataMock = new Mock<IUserDataManager>();
         // Alice watched both regular episodes (not the special)
@@ -176,7 +176,7 @@ public class WatchBreakdownServiceTests
             .Returns([ep]);
 
         var userMgrMock = new Mock<IUserManager>();
-        userMgrMock.Setup(m => m.Users).Returns([alice]);
+        userMgrMock.Setup(m => m.GetUsers()).Returns([alice]);
 
         var userDataMock = new Mock<IUserDataManager>();
         userDataMock.Setup(d => d.GetUserData(alice, ep)).Returns(MakeData(played: true));
@@ -215,7 +215,7 @@ public class WatchBreakdownServiceTests
         libraryMock.Setup(l => l.GetItemById(movieId)).Returns(movie);
 
         var userMgrMock = new Mock<IUserManager>();
-        userMgrMock.Setup(m => m.Users).Returns([alice, bob]);
+        userMgrMock.Setup(m => m.GetUsers()).Returns([alice, bob]);
 
         var userDataMock = new Mock<IUserDataManager>();
         userDataMock.Setup(d => d.GetUserData(alice, movie)).Returns(MakeData(played: true, playCount: 2));
@@ -256,7 +256,7 @@ public class WatchBreakdownServiceTests
         libraryMock.Setup(l => l.GetItemById(missingId)).Returns((BaseItem?)null);
 
         var userMgrMock = new Mock<IUserManager>();
-        userMgrMock.Setup(m => m.Users).Returns([]);
+        userMgrMock.Setup(m => m.GetUsers()).Returns([]);
 
         var service = new WatchBreakdownService(
             libraryMock.Object,
@@ -292,7 +292,7 @@ public class WatchBreakdownServiceTests
         libraryMock.Setup(l => l.GetCollectionFolders(It.IsAny<BaseItem>())).Returns([]);
 
         var userMgrMock = new Mock<IUserManager>();
-        userMgrMock.Setup(m => m.Users).Returns([alice, bob]);
+        userMgrMock.Setup(m => m.GetUsers()).Returns([alice, bob]);
 
         var userDataMock = new Mock<IUserDataManager>();
         userDataMock.Setup(d => d.GetUserData(alice, movie)).Returns(MakeData(played: true));
@@ -348,7 +348,7 @@ public class WatchBreakdownServiceTests
             .Returns([ep]);
 
         var userMgrMock = new Mock<IUserManager>();
-        userMgrMock.Setup(m => m.Users).Returns([alice]);
+        userMgrMock.Setup(m => m.GetUsers()).Returns([alice]);
 
         var userDataMock = new Mock<IUserDataManager>();
         userDataMock.Setup(d => d.GetUserData(alice, ep)).Returns(MakeData(played: false));

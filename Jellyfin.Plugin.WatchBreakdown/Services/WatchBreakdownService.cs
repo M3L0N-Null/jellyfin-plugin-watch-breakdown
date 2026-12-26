@@ -1019,7 +1019,7 @@ public sealed class WatchBreakdownService : IWatchBreakdownService
 
     private List<User> GetActiveUsers(bool includeDisabled)
     {
-        return _userManager.Users
+        return _userManager.GetUsers()
             .Where(u => includeDisabled || !u.HasPermission(PermissionKind.IsDisabled))
             .OrderBy(u => u.Username, StringComparer.OrdinalIgnoreCase)
             .ToList();

@@ -1,9 +1,9 @@
 ---
 name: "Watch Breakdown"
 guid: "e7b49b5a-3c14-4d8e-9a21-6f8c04d2b910"
-version: "1.0.0.0"
-targetAbi: "10.11.0.0"
-framework: "net9.0"
+version: "1.1.0.0"
+targetAbi: "12.4.0.0"
+framework: "net10.0"
 overview: "Cross-user watch status and full-series completion breakdown with More (⋮) context menu shortcut."
 description: >
   Admin dashboard and More (⋮) context menu shortcut showing who has watched each movie and TV show,

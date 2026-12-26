@@ -1,6 +1,6 @@
 # Jellyfin Watch Breakdown Plugin
 
-An admin-only plugin for **Jellyfin 10.11.x (.NET 9)** that answers two questions at a glance:
+An admin-only plugin for **Jellyfin 12.4.x (.NET 10)** that answers two questions at a glance:
 
 1. **Who has watched what?** (Across all movies, TV shows, and users)
 2. **Did they watch all of the show?** (Clear `Watched All` / `In Progress` / `Not Started` verdict, per-season progress bars, episode pills, and an all-users Episode Matrix)
@@ -23,7 +23,7 @@ It also injects a native **"Watch Breakdown"** shortcut directly into Jellyfin W
 
 ---
 
-## Installation (Jellyfin 10.11.x)
+## Installation (Jellyfin 12.4.x)
 
 ### Option A: Install via Jellyfin Plugin Repository (GitHub)
 
@@ -90,13 +90,13 @@ Restart your Jellyfin server or Docker container so it loads the new plugin.
   - Do a hard refresh (`Ctrl+F5`) once after installing.
   - If you serve `jellyfin-web` statically from Nginx/Caddy *instead of* letting Jellyfin serve `/web/index.html`, the Kestrel middleware won't see `index.html`—in that case, load `<your-jellyfin-url>/WatchBreakdown/client.js` via Jellyfin's **JavaScript Injector** / **File Transformation** plugin or Nginx `sub_filter`.
 - **Plugin shows "Not Supported" in Dashboard → Plugins:**
-  - Verify your server is running **Jellyfin 10.11.x** (.NET 9).
+  - Verify your server is running **Jellyfin 12.4.x** (.NET 10) for v1.1.0.0+, or **Jellyfin 10.11.x** (.NET 9) for v1.0.0.0.
 
 ---
 
 ## Building From Source & Running Tests
 
-Requires **.NET 9 SDK** (or newer):
+Requires **.NET 10 SDK**:
 
 ```powershell
 dotnet restore Jellyfin.Plugin.WatchBreakdown.sln --configfile NuGet.Config
