@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Jellyfin.Plugin.WatchBreakdown.Models;
 
 /// <summary>
@@ -409,13 +411,18 @@ public sealed class UserMovieProgressDto
 /// </summary>
 public sealed class PluginSettingsDto
 {
+    [JsonPropertyName("includeSpecialsByDefault")]
     public bool IncludeSpecialsByDefault { get; init; }
 
+    [JsonPropertyName("onlyUsersWithLibraryAccess")]
     public bool OnlyUsersWithLibraryAccess { get; init; } = true;
 
+    [JsonPropertyName("includeDisabledUsers")]
     public bool IncludeDisabledUsers { get; init; }
 
+    [JsonPropertyName("enableContextMenuInjection")]
     public bool EnableContextMenuInjection { get; init; } = true;
 
+    [JsonPropertyName("contextMenuLabel")]
     public string ContextMenuLabel { get; init; } = "Watch Breakdown";
 }

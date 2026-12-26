@@ -4,6 +4,7 @@ using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Database.Implementations.Enums;
 using Jellyfin.Plugin.WatchBreakdown.Configuration;
 using Jellyfin.Plugin.WatchBreakdown.Models;
+using MediaBrowser.Controller.Dto;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Entities.TV;
@@ -58,7 +59,8 @@ public sealed class WatchBreakdownService : IWatchBreakdownService
         {
             IncludeItemTypes = requestedKinds,
             IsVirtualItem = false,
-            Recursive = true
+            Recursive = true,
+            DtoOptions = new DtoOptions { EnableImages = true, EnableUserData = true }
         };
 
         if (libraryId.HasValue && libraryId.Value != Guid.Empty)
@@ -78,7 +80,8 @@ public sealed class WatchBreakdownService : IWatchBreakdownService
             {
                 IncludeItemTypes = [BaseItemKind.Episode],
                 IsVirtualItem = false,
-                Recursive = true
+                Recursive = true,
+                DtoOptions = new DtoOptions { EnableImages = false, EnableUserData = true }
             };
 
             if (libraryId.HasValue && libraryId.Value != Guid.Empty)
@@ -417,21 +420,24 @@ public sealed class WatchBreakdownService : IWatchBreakdownService
         {
             IncludeItemTypes = [BaseItemKind.Series],
             IsVirtualItem = false,
-            Recursive = true
+            Recursive = true,
+            DtoOptions = new DtoOptions { EnableImages = true, EnableUserData = true }
         }).OfType<Series>().ToList();
 
         var movieItems = _libraryManager.GetItemList(new InternalItemsQuery
         {
             IncludeItemTypes = [BaseItemKind.Movie],
             IsVirtualItem = false,
-            Recursive = true
+            Recursive = true,
+            DtoOptions = new DtoOptions { EnableImages = true, EnableUserData = true }
         }).OfType<Movie>().ToList();
 
         var episodesBySeries = _libraryManager.GetItemList(new InternalItemsQuery
         {
             IncludeItemTypes = [BaseItemKind.Episode],
             IsVirtualItem = false,
-            Recursive = true
+            Recursive = true,
+            DtoOptions = new DtoOptions { EnableImages = false, EnableUserData = true }
         })
         .OfType<Episode>()
         .Where(e => e.SeriesId != Guid.Empty)
@@ -582,7 +588,8 @@ public sealed class WatchBreakdownService : IWatchBreakdownService
             AncestorIds = [series.Id],
             IncludeItemTypes = [BaseItemKind.Episode],
             IsVirtualItem = false,
-            Recursive = true
+            Recursive = true,
+            DtoOptions = new DtoOptions { EnableImages = false, EnableUserData = true }
         }).OfType<Episode>().ToList();
 
         var groupedBySeason = allEpisodes

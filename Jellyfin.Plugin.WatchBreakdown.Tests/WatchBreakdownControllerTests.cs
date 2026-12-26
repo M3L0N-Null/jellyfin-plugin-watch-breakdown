@@ -1,5 +1,7 @@
 using System.Reflection;
+using System.Text.Json;
 using Jellyfin.Plugin.WatchBreakdown.Api;
+using Jellyfin.Plugin.WatchBreakdown.Models;
 using Jellyfin.Plugin.WatchBreakdown.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -66,5 +68,50 @@ public class WatchBreakdownControllerTests
 
         Assert.Contains("Jellyfin.Plugin.WatchBreakdown.Web.watchBreakdown.html", resources);
         Assert.Contains("Jellyfin.Plugin.WatchBreakdown.Web.client.js", resources);
+    }
+
+    [Fact]
+    public void ApiEndpointsSerializeResponsesInCamelCaseRegardlessOfServerDefaults()
+    {
+        var itemId = Guid.NewGuid();
+        var serviceMock = new Mock<IWatchBreakdownService>();
+        serviceMock.Setup(s => s.GetItemBreakdown(itemId, null, null, null))
+            .Returns(ItemBreakdownResult.Ok(new ItemBreakdownDto
+            {
+                Id = itemId,
+                Name = "Arrival",
+                Type = "Movie",
+                CompletedUserCount = 2,
+                EligibleUserCount = 3,
+                OnlyUsersWithLibraryAccess = true
+            }));
+
+        var controller = new WatchBreakdownController(serviceMock.Object);
+        var contentResult = Assert.IsType<ContentResult>(controller.GetItemBreakdown(itemId));
+        Assert.Equal("application/json; charset=utf-8", contentResult.ContentType);
+        Assert.Equal(StatusCodes.Status200OK, contentResult.StatusCode);
+        var serialized = contentResult.Content ?? string.Empty;
+
+        Assert.Contains("\"name\":\"Arrival\"", serialized);
+        Assert.Contains("\"completedUserCount\":2", serialized);
+        Assert.Contains("\"eligibleUserCount\":3", serialized);
+        Assert.Contains("\"onlyUsersWithLibraryAccess\":true", serialized);
+        Assert.DoesNotContain("\"CompletedUserCount\"", serialized);
+    }
+
+    [Fact]
+    public void PluginSettingsDtoDeserializesCamelCaseEvenWithCaseSensitiveDefaults()
+    {
+        var strictOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = false };
+        var json = "{\"includeSpecialsByDefault\":true,\"onlyUsersWithLibraryAccess\":false,\"includeDisabledUsers\":true,\"enableContextMenuInjection\":false,\"contextMenuLabel\":\"Who Watched?\"}";
+
+        var dto = JsonSerializer.Deserialize<PluginSettingsDto>(json, strictOptions);
+
+        Assert.NotNull(dto);
+        Assert.True(dto!.IncludeSpecialsByDefault);
+        Assert.False(dto.OnlyUsersWithLibraryAccess);
+        Assert.True(dto.IncludeDisabledUsers);
+        Assert.False(dto.EnableContextMenuInjection);
+        Assert.Equal("Who Watched?", dto.ContextMenuLabel);
     }
 }

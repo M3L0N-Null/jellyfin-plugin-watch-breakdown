@@ -12,7 +12,7 @@ public interface IItemAccessChecker
 }
 
 /// <summary>
-/// Default implementation backed by Jellyfin's <see cref="BaseItem.IsVisible(User, bool)"/>.
+/// Default implementation backed by Jellyfin's <see cref="BaseItem.IsVisibleStandalone(User)"/>.
 /// </summary>
 public sealed class JellyfinItemAccessChecker : IItemAccessChecker
 {
@@ -20,7 +20,7 @@ public sealed class JellyfinItemAccessChecker : IItemAccessChecker
     {
         try
         {
-            return item.IsVisible(user, true);
+            return item.IsVisibleStandalone(user);
         }
         catch
         {

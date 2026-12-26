@@ -18,6 +18,12 @@ namespace Jellyfin.Plugin.WatchBreakdown.Api;
 public sealed class WatchBreakdownController : ControllerBase
 {
     private const string ClientScriptResourceName = "Jellyfin.Plugin.WatchBreakdown.Web.client.js";
+
+    /// <summary>
+    /// Explicit camelCase JSON options so responses never inherit Jellyfin's global PascalCase JsonDefaults.
+    /// </summary>
+    internal static readonly JsonSerializerOptions CamelCaseJsonOptions = new(JsonSerializerDefaults.Web);
+
     private readonly IWatchBreakdownService _service;
 
     public WatchBreakdownController(IWatchBreakdownService service)
@@ -57,6 +63,13 @@ public sealed class WatchBreakdownController : ControllerBase
         return Content(payload, "application/javascript; charset=utf-8");
     }
 
+    private static ContentResult CamelCaseJson(object? value, int statusCode = StatusCodes.Status200OK) => new()
+    {
+        Content = JsonSerializer.Serialize(value, CamelCaseJsonOptions),
+        ContentType = "application/json; charset=utf-8",
+        StatusCode = statusCode
+    };
+
     /// <summary>
     /// Returns the All Media watch status overview across all users.
     /// </summary>
@@ -64,7 +77,7 @@ public sealed class WatchBreakdownController : ControllerBase
     [Authorize(Policy = "RequiresElevation")]
     [Produces(MediaTypeNames.Application.Json)]
     [ProducesResponseType(typeof(OverviewResponseDto), StatusCodes.Status200OK)]
-    public ActionResult<OverviewResponseDto> GetOverview(
+    public IActionResult GetOverview(
         [FromQuery] string? mediaType = null,
         [FromQuery] string? search = null,
         [FromQuery] Guid? libraryId = null,
@@ -79,7 +92,7 @@ public sealed class WatchBreakdownController : ControllerBase
             includeSpecials,
             onlyUsersWithAccess,
             includeDisabledUsers);
-        return Ok(result);
+        return CamelCaseJson(result);
     }
 
     /// <summary>
@@ -91,7 +104,7 @@ public sealed class WatchBreakdownController : ControllerBase
     [ProducesResponseType(typeof(ItemBreakdownDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<ItemBreakdownDto> GetItemBreakdown(
+    public IActionResult GetItemBreakdown(
         [FromRoute] Guid itemId,
         [FromQuery] bool? includeSpecials = null,
         [FromQuery] bool? onlyUsersWithAccess = null,
@@ -105,15 +118,19 @@ public sealed class WatchBreakdownController : ControllerBase
 
         if (result.NotFound)
         {
-            return NotFound(new { message = "The requested media item was not found in Jellyfin." });
+            return CamelCaseJson(
+                new { message = "The requested media item was not found in Jellyfin." },
+                StatusCodes.Status404NotFound);
         }
 
         if (!string.IsNullOrEmpty(result.UnsupportedMessage))
         {
-            return BadRequest(new { message = result.UnsupportedMessage });
+            return CamelCaseJson(
+                new { message = result.UnsupportedMessage },
+                StatusCodes.Status400BadRequest);
         }
 
-        return Ok(result.Breakdown);
+        return CamelCaseJson(result.Breakdown);
     }
 
     /// <summary>
@@ -124,7 +141,7 @@ public sealed class WatchBreakdownController : ControllerBase
     [Produces(MediaTypeNames.Application.Json)]
     [ProducesResponseType(typeof(UserDetailResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<UserDetailResponseDto> GetUserDetail(
+    public IActionResult GetUserDetail(
         [FromRoute] Guid userId,
         [FromQuery] bool? includeSpecials = null,
         [FromQuery] bool? onlyUsersWithAccess = null)
@@ -132,10 +149,12 @@ public sealed class WatchBreakdownController : ControllerBase
         var detail = _service.GetUserDetail(userId, includeSpecials, onlyUsersWithAccess);
         if (detail is null)
         {
-            return NotFound(new { message = "The requested Jellyfin user was not found." });
+            return CamelCaseJson(
+                new { message = "The requested Jellyfin user was not found." },
+                StatusCodes.Status404NotFound);
         }
 
-        return Ok(detail);
+        return CamelCaseJson(detail);
     }
 
     /// <summary>
@@ -145,10 +164,10 @@ public sealed class WatchBreakdownController : ControllerBase
     [Authorize(Policy = "RequiresElevation")]
     [Produces(MediaTypeNames.Application.Json)]
     [ProducesResponseType(typeof(PluginSettingsDto), StatusCodes.Status200OK)]
-    public ActionResult<PluginSettingsDto> GetSettings()
+    public IActionResult GetSettings()
     {
         var cfg = Plugin.Instance?.Configuration ?? new PluginConfiguration();
-        return Ok(new PluginSettingsDto
+        return CamelCaseJson(new PluginSettingsDto
         {
             IncludeSpecialsByDefault = cfg.IncludeSpecialsByDefault,
             OnlyUsersWithLibraryAccess = cfg.OnlyUsersWithLibraryAccess,
@@ -165,7 +184,7 @@ public sealed class WatchBreakdownController : ControllerBase
     [Authorize(Policy = "RequiresElevation")]
     [Produces(MediaTypeNames.Application.Json)]
     [ProducesResponseType(typeof(PluginSettingsDto), StatusCodes.Status200OK)]
-    public ActionResult<PluginSettingsDto> UpdateSettings([FromBody] PluginSettingsDto updated)
+    public IActionResult UpdateSettings([FromBody] PluginSettingsDto updated)
     {
         if (Plugin.Instance is not null)
         {
