@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/M3L0N-Null/jellyfin-plugin-watch-breakdown/main/images/logo.png",
     "versions": [
       {
+        "version": "1.1.1.0",
+        "changelog": "Fix undefined UI fields by serializing API responses as explicit camelCase JSON (bypassing Jellyfin global PascalCase JsonDefaults), check folder-level access via IsVisibleStandalone, and explicitly request DtoOptions.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/M3L0N-Null/jellyfin-plugin-watch-breakdown/releases/download/v1.1.1.0/Jellyfin.Plugin.WatchBreakdown_1.1.1.0.zip",
+        "checksum": "5f28d8b8050c781e324b6be0da635936",
+        "timestamp": "2026-12-26T02:19:20Z"
+      },
+      {
         "version": "1.1.0.0",
         "changelog": "Support Jellyfin 12.4.x (.NET 10) using IUserManager.GetUsers().",
         "targetAbi": "12.4.0.0",
